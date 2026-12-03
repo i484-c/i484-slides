@@ -1,0 +1,206 @@
+import { execFile } from 'node:child_process'
+import fs from 'node:fs/promises'
+import os from 'node:os'
+import path from 'node:path'
+import { promisify } from 'node:util'
+import { defineConfig, type Plugin } from 'vite'
+
+const execFileAsync = promisify(execFile)
+
+const IMPORT_START = '/* @i484-font-imports:start */'
+const IMPORT_END = '/* @i484-font-imports:end */'
+const STUDIO_START = '/* @i484-font-studio:start */'
+const STUDIO_END = '/* @i484-font-studio:end */'
+
+interface FontSavePayload {
+  display: string
+  sans: string
+  mono: string
+  googleFontsUrl?: string
+  palt?: boolean
+  scale?: number
+}
+
+let cachedLocalFonts: string[] | null = null
+
+async function listLocalFonts(): Promise<string[]> {
+  if (cachedLocalFonts) return cachedLocalFonts
+
+  const found = new Set<string>()
+
+  // macOS: atsutil gives exact CSS-usable font family names
+  if (process.platform === 'darwin') {
+    try {
+      const { stdout } = await execFileAsync('atsutil', ['fonts', '-list'], {
+        timeout: 4000,
+        maxBuffer: 4 * 1024 * 1024,
+      })
+      const lines = stdout.split('\n')
+      let inFamilies = false
+      for (const raw of lines) {
+        const line = raw.trim()
+        if (line === 'System Families:') {
+          inFamilies = true
+          continue
+        }
+        if (line === 'System Fonts:') {
+          break
+        }
+        if (inFamilies && line && !line.startsWith('.')) {
+          found.add(line)
+        }
+      }
+    } catch {
+      // Fallback below
+    }
+  }
+
+  // Fallback: scan user & system font folders
+  if (found.size === 0) {
+    const dirs = [
+      path.join(os.homedir(), 'Library', 'Fonts'),
+      '/Library/Fonts',
+    ]
+    for (const dir of dirs) {
+      try {
+        const entries = await fs.readdir(dir)
+        for (const name of entries) {
+          if (/\.(otf|ttf|ttc|woff2?)$/i.test(name)) {
+            found.add(name.replace(/\.[^.]+$/, ''))
+          }
+        }
+      } catch {
+        // Ignore inaccessible dirs
+      }
+    }
+  }
+
+  cachedLocalFonts = Array.from(found).sort((a, b) => a.localeCompare(b, 'ja'))
+  return cachedLocalFonts
+}
+
+function readJsonBody(req: NodeJS.ReadableStream): Promise<FontSavePayload> {
+  return new Promise((resolve, reject) => {
+    let raw = ''
+    req.on('data', (chunk) => {
+      raw += String(chunk)
+    })
+    req.on('end', () => {
+      try {
+        resolve(JSON.parse(raw || '{}') as FontSavePayload)
+      } catch (err) {
+        reject(err)
+      }
+    })
+    req.on('error', reject)
+  })
+}
+
+function upsertBlock(content: string, startMarker: string, endMarker: string, blockBody: string, position: 'top' | 'bottom'): string {
+  const escapedStart = startMarker.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  const escapedEnd = endMarker.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  const regex = new RegExp(`${escapedStart}[\\s\\S]*?${escapedEnd}\\n?`, 'm')
+  const wrapped = blockBody.trim() ? `${startMarker}\n${blockBody.trim()}\n${endMarker}\n` : ''
+
+  if (regex.test(content)) {
+    return content.replace(regex, wrapped)
+  }
+  if (!wrapped) return content
+  if (position === 'top') {
+    return `${wrapped}\n${content}`
+  }
+  return `${content.trimEnd()}\n\n${wrapped}`
+}
+
+function i484FontStudioPlugin(): Plugin {
+  return {
+    name: 'i484-font-studio',
+    configureServer(server) {
+      server.middlewares.use('/__i484/fonts', async (req, res, next) => {
+        const stylePath = path.resolve(server.config.root, 'style.css')
+
+        if (req.method === 'GET') {
+          try {
+            const localFonts = await listLocalFonts()
+            let styleExists = false
+            try {
+              await fs.access(stylePath)
+              styleExists = true
+            } catch {
+              styleExists = false
+            }
+            res.statusCode = 200
+            res.setHeader('Content-Type', 'application/json; charset=utf-8')
+            res.end(JSON.stringify({
+              ok: true,
+              deckRoot: path.basename(server.config.root),
+              styleExists,
+              localFonts,
+            }))
+            return
+          } catch (err) {
+            res.statusCode = 500
+            res.setHeader('Content-Type', 'application/json; charset=utf-8')
+            res.end(JSON.stringify({ ok: false, error: String(err) }))
+            return
+          }
+        }
+
+        if (req.method === 'POST') {
+          try {
+            const payload = await readJsonBody(req)
+            let currentCss = ''
+            try {
+              currentCss = await fs.readFile(stylePath, 'utf8')
+            } catch {
+              currentCss = '/* Deck style overrides */\n'
+            }
+
+            const importLine = payload.googleFontsUrl
+              ? `@import url("${payload.googleFontsUrl}");`
+              : ''
+
+            const scale = typeof payload.scale === 'number' && Number.isFinite(payload.scale)
+              ? Math.max(0.8, Math.min(1.25, payload.scale))
+              : 1
+            const paltRule = payload.palt
+              ? '  font-feature-settings: "palt" 1;'
+              : '  font-feature-settings: normal;'
+
+            const studioBlock = [
+              ':root {',
+              `  --slide-font-display: ${payload.display};`,
+              `  --slide-font-sans: ${payload.sans};`,
+              `  --slide-font-mono: ${payload.mono};`,
+              `  --slide-text-base: ${Math.round(22 * scale)}px;`,
+              '}',
+              '.slidev-layout {',
+              paltRule,
+              '}',
+            ].join('\n')
+
+            let nextCss = upsertBlock(currentCss, IMPORT_START, IMPORT_END, importLine, 'top')
+            nextCss = upsertBlock(nextCss, STUDIO_START, STUDIO_END, studioBlock, 'bottom')
+
+            await fs.writeFile(stylePath, nextCss, 'utf8')
+            res.statusCode = 200
+            res.setHeader('Content-Type', 'application/json; charset=utf-8')
+            res.end(JSON.stringify({ ok: true, savedTo: stylePath }))
+            return
+          } catch (err) {
+            res.statusCode = 500
+            res.setHeader('Content-Type', 'application/json; charset=utf-8')
+            res.end(JSON.stringify({ ok: false, error: String(err) }))
+            return
+          }
+        }
+
+        next()
+      })
+    },
+  }
+}
+
+export default defineConfig({
+  plugins: [i484FontStudioPlugin()],
+})
