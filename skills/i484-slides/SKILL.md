@@ -105,7 +105,7 @@ node scripts/export-pdf.mjs --entry decks/<slug>/slides.md --out dist/<slug>.pdf
 完了時はユーザーに以下を簡潔に案内します：
 - 生成ファイル（`decks/<slug>/slides.md`, `style.css`, PDF 出力先）と QA 結果
 - プレビュー起動：`npx slidev decks/<slug>/slides.md --open`
-- 生成後の発表・ちょっとした編集機能：Presenter Mode（`/presenter`）、Overview（`O`）、Drawing、**Laser ポインター（`L`）**、**日本語フォント＆組版パネル（`F`：Web/ローカル書体の即時切替・`palt`・`style.css` 保存）**、内蔵 Editor パネル、`v-drag`
+- 生成後の発表・ちょっとした編集機能：Presenter Mode（`/presenter`）、Overview（`O`）、Drawing、標準レーザーポインター（設定パネルでサイズ調整可）、**日本語フォント＆組版パネル（`F`：Web/OS/ローカル統合切替・太さ／倍率／`palt` 調整・`style.css` 保存・ドラッグ移動対応）**、内蔵 Editor パネル、`v-drag`
 
 ---
 

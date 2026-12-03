@@ -1,13 +1,22 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 
-interface FontOption {
+type FontSource = 'Web' | 'OS' | 'ローカル'
+type SourceFilter = 'all' | FontSource
+
+interface FontVariant {
+  label: string
+  weight: number
+  value: string
+}
+
+interface UnifiedFontOption {
   id: string
   label: string
-  value: string
-  weights: number[]
+  previewFamily: string
+  source: FontSource
   gf?: string
-  source: 'Web' | 'macOS'
+  variants: FontVariant[]
 }
 
 interface FontPreset {
@@ -19,11 +28,6 @@ interface FontPreset {
   mono: string
   displayWeight: number
   sansWeight: number
-}
-
-interface LocalFontGroup {
-  family: string
-  variants: Array<{ label: string; rawName: string; weight: number }>
 }
 
 const WEB_PRESETS: FontPreset[] = [
@@ -79,31 +83,51 @@ const WEB_PRESETS: FontPreset[] = [
   },
 ]
 
-const FONT_OPTIONS: FontOption[] = [
-  { id: 'ibm', label: 'IBM Plex Sans JP', value: '"IBM Plex Sans JP", sans-serif', weights: [400, 500, 600, 700], gf: 'IBM+Plex+Sans+JP:wght@400;500;600;700', source: 'Web' },
-  { id: 'shippori', label: 'Shippori Mincho B1', value: '"Shippori Mincho B1", serif', weights: [500, 600, 700, 800], gf: 'Shippori+Mincho+B1:wght@500;600;700;800', source: 'Web' },
-  { id: 'zen-mincho', label: 'Zen Old Mincho', value: '"Zen Old Mincho", serif', weights: [400, 500, 700, 900], gf: 'Zen+Old+Mincho:wght@400;500;700;900', source: 'Web' },
-  { id: 'kaisei', label: 'Kaisei Opti', value: '"Kaisei Opti", serif', weights: [400, 500, 700], gf: 'Kaisei+Opti:wght@400;500;700', source: 'Web' },
-  { id: 'zen-kaku', label: 'Zen Kaku Gothic New', value: '"Zen Kaku Gothic New", sans-serif', weights: [400, 500, 700, 900], gf: 'Zen+Kaku+Gothic+New:wght@400;500;700;900', source: 'Web' },
-  { id: 'biz-ud', label: 'BIZ UDPGothic', value: '"BIZ UDPGothic", sans-serif', weights: [400, 700], gf: 'BIZ+UDPGothic:wght@400;700', source: 'Web' },
-  { id: 'instrument', label: 'Instrument Serif × Zen角ゴ', value: '"Instrument Serif", "Zen Kaku Gothic New", sans-serif', weights: [400, 500, 700], gf: 'Instrument+Serif:ital@0;1&family=Zen+Kaku+Gothic+New:wght@400;500;700', source: 'Web' },
-  { id: 'mplus2', label: 'M PLUS 2', value: '"M PLUS 2", sans-serif', weights: [400, 500, 700, 800], gf: 'M+PLUS+2:wght@400;500;700;800', source: 'Web' },
-  { id: 'hira-kaku', label: 'ヒラギノ角ゴ ProN', value: '"Hiragino Kaku Gothic ProN", sans-serif', weights: [300, 600], source: 'macOS' },
-  { id: 'hira-min', label: 'ヒラギノ明朝 ProN', value: '"Hiragino Mincho ProN", serif', weights: [300, 600], source: 'macOS' },
-  { id: 'yu-min', label: '游明朝', value: '"YuMincho", "Yu Mincho", serif', weights: [400, 600, 700], source: 'macOS' },
-  { id: 'yu-goth', label: '游ゴシック', value: '"YuGothic", "Yu Gothic", sans-serif', weights: [400, 500, 700], source: 'macOS' },
+function makeStaticOption(
+  id: string,
+  label: string,
+  value: string,
+  weights: number[],
+  source: 'Web' | 'OS',
+  gf?: string,
+): UnifiedFontOption {
+  return {
+    id,
+    label,
+    previewFamily: value,
+    source,
+    gf,
+    variants: weights.map((w) => ({ label: String(w), weight: w, value })),
+  }
+}
+
+const STATIC_FONT_OPTIONS: UnifiedFontOption[] = [
+  makeStaticOption('ibm', 'IBM Plex Sans JP', '"IBM Plex Sans JP", sans-serif', [400, 500, 600, 700], 'Web', 'IBM+Plex+Sans+JP:wght@400;500;600;700'),
+  makeStaticOption('shippori', 'Shippori Mincho B1', '"Shippori Mincho B1", serif', [500, 600, 700, 800], 'Web', 'Shippori+Mincho+B1:wght@500;600;700;800'),
+  makeStaticOption('zen-mincho', 'Zen Old Mincho', '"Zen Old Mincho", serif', [400, 500, 700, 900], 'Web', 'Zen+Old+Mincho:wght@400;500;700;900'),
+  makeStaticOption('kaisei', 'Kaisei Opti', '"Kaisei Opti", serif', [400, 500, 700], 'Web', 'Kaisei+Opti:wght@400;500;700'),
+  makeStaticOption('zen-kaku', 'Zen Kaku Gothic New', '"Zen Kaku Gothic New", sans-serif', [400, 500, 700, 900], 'Web', 'Zen+Kaku+Gothic+New:wght@400;500;700;900'),
+  makeStaticOption('biz-ud', 'BIZ UDPGothic', '"BIZ UDPGothic", sans-serif', [400, 700], 'Web', 'BIZ+UDPGothic:wght@400;700'),
+  makeStaticOption('instrument', 'Instrument Serif × Zen角ゴ', '"Instrument Serif", "Zen Kaku Gothic New", sans-serif', [400, 500, 700], 'Web', 'Instrument+Serif:ital@0;1&family=Zen+Kaku+Gothic+New:wght@400;500;700'),
+  makeStaticOption('mplus2', 'M PLUS 2', '"M PLUS 2", sans-serif', [400, 500, 700, 800], 'Web', 'M+PLUS+2:wght@400;500;700;800'),
+  makeStaticOption('hira-kaku', 'ヒラギノ角ゴ ProN', '"Hiragino Kaku Gothic ProN", sans-serif', [300, 600], 'OS'),
+  makeStaticOption('hira-min', 'ヒラギノ明朝 ProN', '"Hiragino Mincho ProN", serif', [300, 600], 'OS'),
+  makeStaticOption('yu-min', '游明朝', '"YuMincho", "Yu Mincho", serif', [400, 600, 700], 'OS'),
+  makeStaticOption('yu-goth', '游ゴシック', '"YuGothic", "Yu Gothic", sans-serif', [400, 500, 700], 'OS'),
 ]
 
-const MONO_OPTIONS: FontOption[] = [
-  { id: 'ibm-mono', label: 'IBM Plex Mono', value: '"IBM Plex Mono", monospace', weights: [400, 600], gf: 'IBM+Plex+Mono:wght@400;600', source: 'Web' },
-  { id: 'jb-mono', label: 'JetBrains Mono', value: '"JetBrains Mono", monospace', weights: [400, 600, 700], gf: 'JetBrains+Mono:wght@400;600;700', source: 'Web' },
-  { id: 'sf-mono', label: 'SF Mono / システム等幅', value: 'ui-monospace, "SFMono-Regular", Menlo, monospace', weights: [400, 600], source: 'macOS' },
+const STATIC_MONO_OPTIONS: UnifiedFontOption[] = [
+  makeStaticOption('ibm-mono', 'IBM Plex Mono', '"IBM Plex Mono", monospace', [400, 600], 'Web', 'IBM+Plex+Mono:wght@400;600'),
+  makeStaticOption('jb-mono', 'JetBrains Mono', '"JetBrains Mono", monospace', [400, 600, 700], 'Web', 'JetBrains+Mono:wght@400;600;700'),
+  makeStaticOption('sf-mono', 'SF Mono / システム等幅', 'ui-monospace, "SFMono-Regular", Menlo, monospace', [400, 600], 'OS'),
 ]
 
 const WEIGHT_NAMES: Array<[RegExp, string, number]> = [
-  [/[-_\s]?(ExtraLight|UltraLight|Thin|W1|W2)\b/i, 'Thin', 200],
+  [/[-_\s]?(Thin|W1)\b/i, 'Thin', 100],
+  [/[-_\s]?(ExtraLight|UltraLight|W2)\b/i, 'ExtraLight', 200],
   [/[-_\s]?(Light|W3)\b/i, 'Light', 300],
-  [/[-_\s]?(Book|Normal|Regular|W4)\b/i, 'Regular', 400],
+  [/[-_\s]?(Book)\b/i, 'Book', 350],
+  [/[-_\s]?(Normal|Regular|W4)\b/i, 'Regular', 400],
   [/[-_\s]?(Medium|W5)\b/i, 'Medium', 500],
   [/[-_\s]?(SemiBold|DemiBold|W6)\b/i, 'SemiBold', 600],
   [/[-_\s]?(ExtraBold|UltraBold|Heavy|W8)\b/i, 'ExtraBold', 800],
@@ -115,8 +139,11 @@ const props = defineProps<{
   open: boolean
 }>()
 
-const activeTab = ref<'preset' | 'detail' | 'local'>('preset')
+const activeTab = ref<'preset' | 'detail'>('preset')
 const openPicker = ref<'display' | 'sans' | 'mono' | null>(null)
+const sourceFilter = ref<SourceFilter>('all')
+const pickerSearch = ref('')
+
 const displayFont = ref(WEB_PRESETS[0].display)
 const sansFont = ref(WEB_PRESETS[0].sans)
 const monoFont = ref(WEB_PRESETS[0].mono)
@@ -127,7 +154,6 @@ const headingScale = ref(1)
 const bodyScale = ref(1)
 const monoScale = ref(1)
 const localFonts = ref<string[]>([])
-const localSearch = ref('')
 const canSave = ref(false)
 const saving = ref(false)
 const statusMsg = ref('')
@@ -136,28 +162,11 @@ function normalizePrimaryFont(stack: string): string {
   return stack.split(',')[0].replace(/["']/g, '').trim().toLowerCase()
 }
 
-const displayOption = computed(() =>
-  FONT_OPTIONS.find((f) => normalizePrimaryFont(f.value) === normalizePrimaryFont(displayFont.value)),
-)
-const sansOption = computed(() =>
-  FONT_OPTIONS.find((f) => normalizePrimaryFont(f.value) === normalizePrimaryFont(sansFont.value)),
-)
-const monoOption = computed(() =>
-  MONO_OPTIONS.find((f) => normalizePrimaryFont(f.value) === normalizePrimaryFont(monoFont.value)),
-)
-
-const displayLabel = computed(() => displayOption.value?.label ?? displayFont.value.split(',')[0].replace(/["']/g, ''))
-const sansLabel = computed(() => sansOption.value?.label ?? sansFont.value.split(',')[0].replace(/["']/g, ''))
-const monoLabel = computed(() => monoOption.value?.label ?? monoFont.value.split(',')[0].replace(/["']/g, ''))
-
-// Group local fonts that share a base family but differ in weight (e.g. GlowSansJ-Normal-Thin / Bold)
-const groupedLocalFonts = computed<LocalFontGroup[]>(() => {
-  const q = localSearch.value.trim().toLowerCase()
-  const map = new Map<string, LocalFontGroup>()
+// Convert local font names into UnifiedFontOption grouped by family
+const localFontOptions = computed<UnifiedFontOption[]>(() => {
+  const map = new Map<string, UnifiedFontOption>()
 
   for (const rawName of localFonts.value) {
-    if (q && !rawName.toLowerCase().includes(q)) continue
-
     let base = rawName
     let variantLabel = 'Regular'
     let weight = 400
@@ -172,31 +181,124 @@ const groupedLocalFonts = computed<LocalFontGroup[]>(() => {
     }
     if (!base) base = rawName
 
+    const stackValue = `"${rawName}", "Hiragino Kaku Gothic ProN", sans-serif`
     const existing = map.get(base)
     if (existing) {
-      if (!existing.variants.some((v) => v.rawName === rawName)) {
-        existing.variants.push({ label: variantLabel, rawName, weight })
+      if (!existing.variants.some((v) => v.value === stackValue)) {
+        existing.variants.push({ label: variantLabel, weight, value: stackValue })
       }
     } else {
       map.set(base, {
-        family: base,
-        variants: [{ label: variantLabel, rawName, weight }],
+        id: `local-${base.toLowerCase().replace(/\s+/g, '-')}`,
+        label: base,
+        previewFamily: stackValue,
+        source: 'ローカル',
+        variants: [{ label: variantLabel, weight, value: stackValue }],
       })
     }
   }
 
-  return Array.from(map.values())
-    .map((g) => ({
-      ...g,
-      variants: g.variants.sort((a, b) => a.weight - b.weight),
-    }))
-    .slice(0, 40)
+  return Array.from(map.values()).map((opt) => ({
+    ...opt,
+    variants: opt.variants.sort((a, b) => a.weight - b.weight),
+  }))
 })
+
+const allDisplaySansOptions = computed<UnifiedFontOption[]>(() => [
+  ...STATIC_FONT_OPTIONS,
+  ...localFontOptions.value,
+])
+
+const allMonoOptions = computed<UnifiedFontOption[]>(() => [
+  ...STATIC_MONO_OPTIONS,
+  ...localFontOptions.value,
+])
+
+function filterOptions(options: UnifiedFontOption[]): UnifiedFontOption[] {
+  const q = pickerSearch.value.trim().toLowerCase()
+  return options.filter((opt) => {
+    if (sourceFilter.value !== 'all' && opt.source !== sourceFilter.value) return false
+    if (q && !opt.label.toLowerCase().includes(q) && !opt.source.toLowerCase().includes(q)) return false
+    return true
+  })
+}
+
+const filteredDisplaySansOptions = computed(() => filterOptions(allDisplaySansOptions.value))
+const filteredMonoOptions = computed(() => filterOptions(allMonoOptions.value))
+
+function findOptionForStack(options: UnifiedFontOption[], stack: string): UnifiedFontOption | undefined {
+  const primary = normalizePrimaryFont(stack)
+  return options.find((opt) =>
+    opt.variants.some((v) => normalizePrimaryFont(v.value) === primary),
+  )
+}
+
+const displayOption = computed(() => findOptionForStack(allDisplaySansOptions.value, displayFont.value))
+const sansOption = computed(() => findOptionForStack(allDisplaySansOptions.value, sansFont.value))
+const monoOption = computed(() => findOptionForStack(allMonoOptions.value, monoFont.value))
+
+const displayLabel = computed(() => displayOption.value?.label ?? displayFont.value.split(',')[0].replace(/["']/g, ''))
+const sansLabel = computed(() => sansOption.value?.label ?? sansFont.value.split(',')[0].replace(/["']/g, ''))
+const monoLabel = computed(() => monoOption.value?.label ?? monoFont.value.split(',')[0].replace(/["']/g, ''))
+
+function isVariantSelected(target: 'display' | 'sans', opt: UnifiedFontOption, v: FontVariant): boolean {
+  const currentFont = target === 'display' ? displayFont.value : sansFont.value
+  const currentWeight = target === 'display' ? displayWeight.value : sansWeight.value
+  if (opt.source === 'ローカル') {
+    return normalizePrimaryFont(currentFont) === normalizePrimaryFont(v.value)
+  }
+  return currentWeight === v.weight
+}
+
+function sourceBadgeClass(source?: FontSource): string {
+  if (source === 'Web') return 'is-web'
+  if (source === 'OS') return 'is-os'
+  if (source === 'ローカル') return 'is-local'
+  return ''
+}
+
+function togglePicker(target: 'display' | 'sans' | 'mono') {
+  if (openPicker.value === target) {
+    openPicker.value = null
+  } else {
+    openPicker.value = target
+    pickerSearch.value = ''
+    sourceFilter.value = 'all'
+  }
+}
+
+function pickFont(target: 'display' | 'sans' | 'mono', opt: UnifiedFontOption) {
+  if (target === 'display') {
+    const chosen = opt.variants.find((v) => v.weight === displayWeight.value)
+      ?? opt.variants[opt.variants.length - 1]
+    displayFont.value = chosen.value
+    displayWeight.value = chosen.weight
+  } else if (target === 'sans') {
+    const chosen = opt.variants.find((v) => v.weight === sansWeight.value)
+      ?? opt.variants.find((v) => v.weight === 400)
+      ?? opt.variants[0]
+    sansFont.value = chosen.value
+    sansWeight.value = chosen.weight
+  } else {
+    monoFont.value = opt.variants[0].value
+  }
+  openPicker.value = null
+}
+
+function pickVariant(target: 'display' | 'sans', v: FontVariant) {
+  if (target === 'display') {
+    displayFont.value = v.value
+    displayWeight.value = v.weight
+  } else {
+    sansFont.value = v.value
+    sansWeight.value = v.weight
+  }
+}
 
 function ensurePreviewFontsLoaded() {
   if (typeof document === 'undefined') return
   if (document.getElementById('i484-picker-preview-gf')) return
-  const families = Array.from(new Set([...FONT_OPTIONS, ...MONO_OPTIONS].map((o) => o.gf).filter(Boolean)))
+  const families = Array.from(new Set([...STATIC_FONT_OPTIONS, ...STATIC_MONO_OPTIONS].map((o) => o.gf).filter(Boolean)))
   if (families.length === 0) return
   const link = document.createElement('link')
   link.id = 'i484-picker-preview-gf'
@@ -207,8 +309,13 @@ function ensurePreviewFontsLoaded() {
 
 function buildGoogleFontsUrl(): string {
   const families = new Set<string>()
-  for (const choice of [...FONT_OPTIONS, ...MONO_OPTIONS]) {
-    if (choice.gf && (displayFont.value === choice.value || sansFont.value === choice.value || monoFont.value === choice.value)) {
+  const activePrimaries = new Set([
+    normalizePrimaryFont(displayFont.value),
+    normalizePrimaryFont(sansFont.value),
+    normalizePrimaryFont(monoFont.value),
+  ])
+  for (const choice of [...STATIC_FONT_OPTIONS, ...STATIC_MONO_OPTIONS]) {
+    if (choice.gf && activePrimaries.has(normalizePrimaryFont(choice.previewFamily))) {
       families.add(choice.gf)
     }
   }
@@ -279,23 +386,6 @@ function applyLivePreview() {
   `
 }
 
-function pickFont(target: 'display' | 'sans' | 'mono', opt: FontOption) {
-  if (target === 'display') {
-    displayFont.value = opt.value
-    if (!opt.weights.includes(displayWeight.value)) {
-      displayWeight.value = opt.weights[opt.weights.length - 1] ?? 700
-    }
-  } else if (target === 'sans') {
-    sansFont.value = opt.value
-    if (!opt.weights.includes(sansWeight.value)) {
-      sansWeight.value = opt.weights[0] ?? 400
-    }
-  } else {
-    monoFont.value = opt.value
-  }
-  openPicker.value = null
-}
-
 function applyPreset(preset: FontPreset) {
   displayFont.value = preset.display
   sansFont.value = preset.sans
@@ -305,21 +395,12 @@ function applyPreset(preset: FontPreset) {
   statusMsg.value = `適用中：${preset.name}`
 }
 
-function selectLocalVariant(target: 'display' | 'sans', rawName: string, weight: number) {
-  const family = `"${rawName}", "Hiragino Kaku Gothic ProN", sans-serif`
-  if (target === 'display') {
-    displayFont.value = family
-    displayWeight.value = weight
-  } else {
-    sansFont.value = family
-    sansWeight.value = weight
-  }
-  statusMsg.value = `${target === 'display' ? '見出し' : '本文'}：${rawName}`
-}
-
 function resetPreview() {
   const styleEl = document.getElementById('i484-live-font-style')
   if (styleEl) styleEl.remove()
+  displayFont.value = WEB_PRESETS[0].display
+  sansFont.value = WEB_PRESETS[0].sans
+  monoFont.value = WEB_PRESETS[0].mono
   headingScale.value = 1
   bodyScale.value = 1
   monoScale.value = 1
@@ -395,7 +476,6 @@ watch(() => props.open, async (isOpen) => {
     <div class="i484-seg">
       <button type="button" :class="{ 'is-on': activeTab === 'preset' }" @click="activeTab = 'preset'">組み合わせ</button>
       <button type="button" :class="{ 'is-on': activeTab === 'detail' }" @click="activeTab = 'detail'">個別・組版</button>
-      <button type="button" :class="{ 'is-on': activeTab === 'local' }" @click="activeTab = 'local'">ローカル ({{ groupedLocalFonts.length }})</button>
     </div>
 
     <!-- Tab 1: Presets (rendered in their real display fonts) -->
@@ -412,7 +492,7 @@ watch(() => props.open, async (isOpen) => {
       </button>
     </div>
 
-    <!-- Tab 2: Custom real-font dropdowns + weight pills + Japanese typography -->
+    <!-- Tab 2: Unified Web / OS / Local font pickers + weight pills + Japanese typography -->
     <div v-if="activeTab === 'detail'" class="flex flex-col gap-2">
       <!-- Display font -->
       <div class="flex flex-col gap-1">
@@ -421,38 +501,62 @@ watch(() => props.open, async (isOpen) => {
           <button
             type="button"
             class="i484-picker-trigger"
-            @click="openPicker = openPicker === 'display' ? null : 'display'"
+            @click="togglePicker('display')"
           >
             <span class="truncate" :style="{ fontFamily: displayFont, fontWeight: displayWeight }">{{ displayLabel }}</span>
-            <span class="opacity-50 text-xs">▾</span>
+            <span class="flex items-center gap-1.5 shrink-0">
+              <span v-if="displayOption" class="i484-src-badge" :class="sourceBadgeClass(displayOption.source)">{{ displayOption.source }}</span>
+              <span class="opacity-50 text-xs">▾</span>
+            </span>
           </button>
         </div>
+
         <div v-if="openPicker === 'display'" class="i484-picker-menu">
-          <button
-            v-for="opt in FONT_OPTIONS"
-            :key="'d-' + opt.id"
-            type="button"
-            class="i484-picker-option"
-            :class="{ 'is-selected': displayFont === opt.value }"
-            @click="pickFont('display', opt)"
-          >
-            <span :style="{ fontFamily: opt.value, fontWeight: opt.weights[opt.weights.length - 1] }">{{ opt.label }}</span>
-            <span class="opacity-50 text-10px">{{ opt.source }}</span>
-          </button>
+          <div class="i484-picker-controls">
+            <div class="i484-filter-pills">
+              <button type="button" :class="{ 'is-on': sourceFilter === 'all' }" @click="sourceFilter = 'all'">すべて</button>
+              <button type="button" :class="{ 'is-on': sourceFilter === 'Web' }" @click="sourceFilter = 'Web'">Web</button>
+              <button type="button" :class="{ 'is-on': sourceFilter === 'OS' }" @click="sourceFilter = 'OS'">OS</button>
+              <button type="button" :class="{ 'is-on': sourceFilter === 'ローカル' }" @click="sourceFilter = 'ローカル'">ローカル ({{ localFontOptions.length }})</button>
+            </div>
+            <input v-model="pickerSearch" type="text" class="i484-picker-search" placeholder="書体名で検索..." />
+          </div>
+          <div class="i484-picker-list">
+            <div v-if="filteredDisplaySansOptions.length === 0" class="text-xs opacity-60 py-2 text-center">
+              該当する書体がありません
+            </div>
+            <button
+              v-for="opt in filteredDisplaySansOptions"
+              :key="'d-' + opt.id"
+              type="button"
+              class="i484-picker-option"
+              :class="{ 'is-selected': displayOption?.id === opt.id }"
+              @click="pickFont('display', opt)"
+            >
+              <span class="truncate" :style="{ fontFamily: opt.previewFamily, fontWeight: opt.variants[opt.variants.length - 1].weight }">
+                {{ opt.label }}
+              </span>
+              <span class="flex items-center gap-1 shrink-0">
+                <span v-if="opt.variants.length > 1" class="opacity-45 text-10px">{{ opt.variants.length }}種</span>
+                <span class="i484-src-badge" :class="sourceBadgeClass(opt.source)">{{ opt.source }}</span>
+              </span>
+            </button>
+          </div>
         </div>
-        <div v-if="displayOption && displayOption.weights.length > 1" class="i484-weight-row">
-          <span class="opacity-50 text-10px">太さ</span>
+
+        <div v-if="displayOption && displayOption.variants.length > 1" class="i484-weight-row">
+          <span class="opacity-50 text-10px shrink-0">太さ</span>
           <div class="flex gap-1 flex-wrap">
             <button
-              v-for="w in displayOption.weights"
-              :key="'dw-' + w"
+              v-for="v in displayOption.variants"
+              :key="'dw-' + v.value + '-' + v.weight"
               type="button"
               class="i484-weight-pill"
-              :class="{ 'is-on': displayWeight === w }"
-              :style="{ fontFamily: displayFont, fontWeight: w }"
-              @click="displayWeight = w"
+              :class="{ 'is-on': isVariantSelected('display', displayOption, v) }"
+              :style="{ fontFamily: v.value, fontWeight: v.weight }"
+              @click="pickVariant('display', v)"
             >
-              {{ w }}
+              {{ v.label }}
             </button>
           </div>
         </div>
@@ -465,38 +569,62 @@ watch(() => props.open, async (isOpen) => {
           <button
             type="button"
             class="i484-picker-trigger"
-            @click="openPicker = openPicker === 'sans' ? null : 'sans'"
+            @click="togglePicker('sans')"
           >
             <span class="truncate" :style="{ fontFamily: sansFont, fontWeight: sansWeight }">{{ sansLabel }}</span>
-            <span class="opacity-50 text-xs">▾</span>
+            <span class="flex items-center gap-1.5 shrink-0">
+              <span v-if="sansOption" class="i484-src-badge" :class="sourceBadgeClass(sansOption.source)">{{ sansOption.source }}</span>
+              <span class="opacity-50 text-xs">▾</span>
+            </span>
           </button>
         </div>
+
         <div v-if="openPicker === 'sans'" class="i484-picker-menu">
-          <button
-            v-for="opt in FONT_OPTIONS"
-            :key="'s-' + opt.id"
-            type="button"
-            class="i484-picker-option"
-            :class="{ 'is-selected': sansFont === opt.value }"
-            @click="pickFont('sans', opt)"
-          >
-            <span :style="{ fontFamily: opt.value, fontWeight: opt.weights[0] }">{{ opt.label }}</span>
-            <span class="opacity-50 text-10px">{{ opt.source }}</span>
-          </button>
+          <div class="i484-picker-controls">
+            <div class="i484-filter-pills">
+              <button type="button" :class="{ 'is-on': sourceFilter === 'all' }" @click="sourceFilter = 'all'">すべて</button>
+              <button type="button" :class="{ 'is-on': sourceFilter === 'Web' }" @click="sourceFilter = 'Web'">Web</button>
+              <button type="button" :class="{ 'is-on': sourceFilter === 'OS' }" @click="sourceFilter = 'OS'">OS</button>
+              <button type="button" :class="{ 'is-on': sourceFilter === 'ローカル' }" @click="sourceFilter = 'ローカル'">ローカル ({{ localFontOptions.length }})</button>
+            </div>
+            <input v-model="pickerSearch" type="text" class="i484-picker-search" placeholder="書体名で検索..." />
+          </div>
+          <div class="i484-picker-list">
+            <div v-if="filteredDisplaySansOptions.length === 0" class="text-xs opacity-60 py-2 text-center">
+              該当する書体がありません
+            </div>
+            <button
+              v-for="opt in filteredDisplaySansOptions"
+              :key="'s-' + opt.id"
+              type="button"
+              class="i484-picker-option"
+              :class="{ 'is-selected': sansOption?.id === opt.id }"
+              @click="pickFont('sans', opt)"
+            >
+              <span class="truncate" :style="{ fontFamily: opt.previewFamily, fontWeight: opt.variants[0].weight }">
+                {{ opt.label }}
+              </span>
+              <span class="flex items-center gap-1 shrink-0">
+                <span v-if="opt.variants.length > 1" class="opacity-45 text-10px">{{ opt.variants.length }}種</span>
+                <span class="i484-src-badge" :class="sourceBadgeClass(opt.source)">{{ opt.source }}</span>
+              </span>
+            </button>
+          </div>
         </div>
-        <div v-if="sansOption && sansOption.weights.length > 1" class="i484-weight-row">
-          <span class="opacity-50 text-10px">太さ</span>
+
+        <div v-if="sansOption && sansOption.variants.length > 1" class="i484-weight-row">
+          <span class="opacity-50 text-10px shrink-0">太さ</span>
           <div class="flex gap-1 flex-wrap">
             <button
-              v-for="w in sansOption.weights"
-              :key="'sw-' + w"
+              v-for="v in sansOption.variants"
+              :key="'sw-' + v.value + '-' + v.weight"
               type="button"
               class="i484-weight-pill"
-              :class="{ 'is-on': sansWeight === w }"
-              :style="{ fontFamily: sansFont, fontWeight: w }"
-              @click="sansWeight = w"
+              :class="{ 'is-on': isVariantSelected('sans', sansOption, v) }"
+              :style="{ fontFamily: v.value, fontWeight: v.weight }"
+              @click="pickVariant('sans', v)"
             >
-              {{ w }}
+              {{ v.label }}
             </button>
           </div>
         </div>
@@ -509,24 +637,42 @@ watch(() => props.open, async (isOpen) => {
           <button
             type="button"
             class="i484-picker-trigger"
-            @click="openPicker = openPicker === 'mono' ? null : 'mono'"
+            @click="togglePicker('mono')"
           >
             <span class="truncate" :style="{ fontFamily: monoFont }">{{ monoLabel }}</span>
-            <span class="opacity-50 text-xs">▾</span>
+            <span class="flex items-center gap-1.5 shrink-0">
+              <span v-if="monoOption" class="i484-src-badge" :class="sourceBadgeClass(monoOption.source)">{{ monoOption.source }}</span>
+              <span class="opacity-50 text-xs">▾</span>
+            </span>
           </button>
         </div>
+
         <div v-if="openPicker === 'mono'" class="i484-picker-menu">
-          <button
-            v-for="opt in MONO_OPTIONS"
-            :key="'m-' + opt.id"
-            type="button"
-            class="i484-picker-option"
-            :class="{ 'is-selected': monoFont === opt.value }"
-            @click="pickFont('mono', opt)"
-          >
-            <span :style="{ fontFamily: opt.value }">{{ opt.label }}</span>
-            <span class="opacity-50 text-10px">{{ opt.source }}</span>
-          </button>
+          <div class="i484-picker-controls">
+            <div class="i484-filter-pills">
+              <button type="button" :class="{ 'is-on': sourceFilter === 'all' }" @click="sourceFilter = 'all'">すべて</button>
+              <button type="button" :class="{ 'is-on': sourceFilter === 'Web' }" @click="sourceFilter = 'Web'">Web</button>
+              <button type="button" :class="{ 'is-on': sourceFilter === 'OS' }" @click="sourceFilter = 'OS'">OS</button>
+              <button type="button" :class="{ 'is-on': sourceFilter === 'ローカル' }" @click="sourceFilter = 'ローカル'">ローカル ({{ localFontOptions.length }})</button>
+            </div>
+            <input v-model="pickerSearch" type="text" class="i484-picker-search" placeholder="書体名で検索..." />
+          </div>
+          <div class="i484-picker-list">
+            <div v-if="filteredMonoOptions.length === 0" class="text-xs opacity-60 py-2 text-center">
+              該当する書体がありません
+            </div>
+            <button
+              v-for="opt in filteredMonoOptions"
+              :key="'m-' + opt.id"
+              type="button"
+              class="i484-picker-option"
+              :class="{ 'is-selected': monoOption?.id === opt.id }"
+              @click="pickFont('mono', opt)"
+            >
+              <span class="truncate" :style="{ fontFamily: opt.previewFamily }">{{ opt.label }}</span>
+              <span class="i484-src-badge" :class="sourceBadgeClass(opt.source)">{{ opt.source }}</span>
+            </button>
+          </div>
         </div>
       </div>
 
@@ -551,46 +697,6 @@ watch(() => props.open, async (isOpen) => {
       </div>
     </div>
 
-    <!-- Tab 3: Local macOS fonts grouped by family with per-weight buttons -->
-    <div v-if="activeTab === 'local'" class="flex flex-col gap-1.5">
-      <input
-        v-model="localSearch"
-        type="text"
-        class="i484-native-input"
-        placeholder="書体名で検索..."
-      />
-      <div class="i484-local-scroll">
-        <div v-if="groupedLocalFonts.length === 0" class="text-xs opacity-60 py-2 text-center">
-          該当するローカル書体がありません
-        </div>
-        <div v-for="group in groupedLocalFonts" :key="group.family" class="i484-local-group">
-          <div class="i484-local-head">
-            <span
-              class="truncate text-xs font-medium"
-              :style="{ fontFamily: `'${group.variants[0].rawName}', sans-serif` }"
-            >
-              {{ group.family }}
-            </span>
-            <span class="opacity-50 text-10px shrink-0">{{ group.variants.length }}種</span>
-          </div>
-          <div class="flex flex-col gap-1 mt-1">
-            <div v-for="v in group.variants" :key="v.rawName" class="i484-local-variant">
-              <span
-                class="truncate text-11px"
-                :style="{ fontFamily: `'${v.rawName}', sans-serif`, fontWeight: v.weight }"
-              >
-                {{ v.label }} · あいうABC
-              </span>
-              <span class="flex gap-1 shrink-0">
-                <button type="button" class="i484-mini-btn" @click="selectLocalVariant('display', v.rawName, v.weight)">見出し</button>
-                <button type="button" class="i484-mini-btn" @click="selectLocalVariant('sans', v.rawName, v.weight)">本文</button>
-              </span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
     <div class="h-1px opacity-10 bg-current w-full my-0.5" />
 
     <div v-if="statusMsg" class="text-xs opacity-70">{{ statusMsg }}</div>
@@ -611,13 +717,13 @@ watch(() => props.open, async (isOpen) => {
 
 <style scoped>
 .i484-font-popover {
-  width: 336px;
+  width: 344px;
   font-family: "Hiragino Kaku Gothic ProN", "IBM Plex Sans JP", sans-serif;
 }
 
 .i484-seg {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: 2px;
   padding: 2px;
   border-radius: 5px;
@@ -687,23 +793,72 @@ watch(() => props.open, async (isOpen) => {
 
 .i484-picker-menu {
   margin-left: 52px;
-  max-height: 164px;
-  overflow-y: auto;
   border: 1px solid rgba(128, 128, 128, 0.26);
-  border-radius: 4px;
+  border-radius: 5px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background: rgba(128, 128, 128, 0.05);
+}
+
+.i484-picker-controls {
+  padding: 5px;
+  border-bottom: 1px solid rgba(128, 128, 128, 0.18);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.i484-filter-pills {
+  display: flex;
+  gap: 3px;
+  flex-wrap: wrap;
+}
+
+.i484-filter-pills button {
+  border: 1px solid rgba(128, 128, 128, 0.24);
+  background: transparent;
+  color: inherit;
+  font-size: 10px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  cursor: pointer;
+  opacity: 0.72;
+}
+
+.i484-filter-pills button.is-on {
+  background: rgba(128, 128, 128, 0.24);
+  border-color: currentColor;
+  font-weight: 600;
+  opacity: 1;
+}
+
+.i484-picker-search {
+  width: 100%;
+  background: rgba(128, 128, 128, 0.08);
+  color: inherit;
+  border: 1px solid rgba(128, 128, 128, 0.2);
+  border-radius: 3px;
+  padding: 3px 6px;
+  font-size: 11px;
+}
+
+.i484-picker-list {
+  max-height: 170px;
+  overflow-y: auto;
   padding: 3px;
   display: flex;
   flex-direction: column;
   gap: 1px;
-  background: rgba(128, 128, 128, 0.06);
 }
 
 .i484-picker-option {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 6px;
   width: 100%;
+  min-width: 0;
   text-align: left;
   background: transparent;
   color: inherit;
@@ -711,7 +866,7 @@ watch(() => props.open, async (isOpen) => {
   padding: 5px 7px;
   border-radius: 3px;
   cursor: pointer;
-  font-size: 13px;
+  font-size: 12.5px;
 }
 
 .i484-picker-option:hover {
@@ -720,6 +875,43 @@ watch(() => props.open, async (isOpen) => {
 
 .i484-picker-option.is-selected {
   background: rgba(128, 128, 128, 0.22);
+}
+
+.i484-src-badge {
+  display: inline-flex;
+  align-items: center;
+  font-size: 9.5px;
+  font-weight: 600;
+  line-height: 1;
+  padding: 2px 5px;
+  border-radius: 3px;
+  letter-spacing: 0.02em;
+}
+
+.i484-src-badge.is-web {
+  background: rgba(37, 99, 235, 0.14);
+  color: #1d4ed8;
+}
+
+:global(html.dark) .i484-src-badge.is-web {
+  background: rgba(96, 165, 250, 0.2);
+  color: #93c5fd;
+}
+
+.i484-src-badge.is-os {
+  background: rgba(128, 128, 128, 0.16);
+  color: inherit;
+  opacity: 0.8;
+}
+
+.i484-src-badge.is-local {
+  background: rgba(5, 150, 105, 0.14);
+  color: #047857;
+}
+
+:global(html.dark) .i484-src-badge.is-local {
+  background: rgba(52, 211, 153, 0.2);
+  color: #6ee7b7;
 }
 
 .i484-weight-row {
@@ -744,72 +936,6 @@ watch(() => props.open, async (isOpen) => {
   background: rgba(128, 128, 128, 0.24);
   border-color: currentColor;
   opacity: 1;
-}
-
-.i484-native-input {
-  width: 100%;
-  background: rgba(128, 128, 128, 0.1);
-  color: inherit;
-  border: 1px solid rgba(128, 128, 128, 0.24);
-  border-radius: 4px;
-  padding: 5px 8px;
-  font-size: 12px;
-}
-
-.i484-local-scroll {
-  max-height: 210px;
-  overflow-y: auto;
-  border: 1px solid rgba(128, 128, 128, 0.2);
-  border-radius: 4px;
-  padding: 4px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.i484-local-group {
-  border-bottom: 1px solid rgba(128, 128, 128, 0.14);
-  padding-bottom: 6px;
-}
-
-.i484-local-group:last-child {
-  border-bottom: none;
-  padding-bottom: 0;
-}
-
-.i484-local-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  padding: 2px 4px;
-}
-
-.i484-local-variant {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  padding: 3px 4px;
-  border-radius: 3px;
-}
-
-.i484-local-variant:hover {
-  background: rgba(128, 128, 128, 0.1);
-}
-
-.i484-mini-btn {
-  border: 1px solid rgba(128, 128, 128, 0.28);
-  background: transparent;
-  color: inherit;
-  font-size: 10.5px;
-  padding: 1px 6px;
-  border-radius: 3px;
-  cursor: pointer;
-}
-
-.i484-mini-btn:hover {
-  background: rgba(128, 128, 128, 0.16);
 }
 
 .i484-foot-btn {

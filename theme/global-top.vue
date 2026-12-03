@@ -1,12 +1,9 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { onBeforeUnmount, onMounted } from 'vue'
 import { localizeSlidevUi } from './i18n/slidev-ja'
 
-const laserActive = ref(false)
-const studioOpen = ref(false)
-const pointerX = ref(-100)
-const pointerY = ref(-100)
-const pointerVisible = ref(false)
+const LASER_SIZE_STORAGE_KEY = 'i484-laser-size'
+const DEFAULT_LASER_SIZE = 10
 
 let uiObserver: MutationObserver | null = null
 
@@ -16,62 +13,198 @@ function isEditableTarget(target: EventTarget | null): boolean {
   return tag === 'input' || tag === 'textarea' || tag === 'select' || target.isContentEditable
 }
 
-function broadcastState() {
-  window.dispatchEvent(new CustomEvent('i484:state', {
-    detail: { laserActive: laserActive.value },
-  }))
+function getSavedLaserSize(): number {
+  try {
+    const raw = localStorage.getItem(LASER_SIZE_STORAGE_KEY)
+    const parsed = raw ? Number(raw) : Number.NaN
+    if (Number.isFinite(parsed) && parsed >= 6 && parsed <= 32) {
+      return parsed
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return DEFAULT_LASER_SIZE
 }
 
-function toggleLaser() {
-  laserActive.value = !laserActive.value
-  if (!laserActive.value) pointerVisible.value = false
+function applyLaserSize(size: number) {
+  document.documentElement.style.setProperty('--i484-laser-size', `${size}px`)
+  try {
+    localStorage.setItem(LASER_SIZE_STORAGE_KEY, String(size))
+  } catch {
+    // ignore storage errors
+  }
+}
+
+function makeNativePopoverDraggable(menuEl: HTMLElement) {
+  if (menuEl.dataset.i484Draggable === '1') return
+  menuEl.dataset.i484Draggable = '1'
+
+  const handle = document.createElement('div')
+  handle.className = 'i484-native-drag-handle'
+  handle.title = 'ドラッグして移動'
+
+  const label = document.createElement('span')
+  label.textContent = '⋮⋮ ドラッグで移動'
+  handle.appendChild(label)
+
+  const resetBtn = document.createElement('button')
+  resetBtn.type = 'button'
+  resetBtn.className = 'i484-native-drag-reset'
+  resetBtn.textContent = '位置を戻す'
+  resetBtn.style.display = 'none'
+  handle.appendChild(resetBtn)
+
+  let offsetX = 0
+  let offsetY = 0
+  let startX = 0
+  let startY = 0
+  let originX = 0
+  let originY = 0
+  let isDragging = false
+
+  const updateTransform = () => {
+    menuEl.style.transform = `translate3d(${offsetX}px, ${offsetY}px, 0)`
+    resetBtn.style.display = offsetX !== 0 || offsetY !== 0 ? 'inline-block' : 'none'
+  }
+
+  resetBtn.addEventListener('pointerdown', (e) => e.stopPropagation())
+  resetBtn.addEventListener('click', (e) => {
+    e.stopPropagation()
+    offsetX = 0
+    offsetY = 0
+    updateTransform()
+  })
+
+  const onMove = (e: PointerEvent) => {
+    if (!isDragging) return
+    offsetX = originX + (e.clientX - startX)
+    offsetY = originY + (e.clientY - startY)
+    updateTransform()
+  }
+
+  const onUp = () => {
+    if (!isDragging) return
+    isDragging = false
+    window.removeEventListener('pointermove', onMove)
+    window.removeEventListener('pointerup', onUp)
+  }
+
+  handle.addEventListener('pointerdown', (e) => {
+    if ((e.target as HTMLElement)?.closest('button')) return
+    e.preventDefault()
+    e.stopPropagation()
+    isDragging = true
+    startX = e.clientX
+    startY = e.clientY
+    originX = offsetX
+    originY = offsetY
+    window.addEventListener('pointermove', onMove)
+    window.addEventListener('pointerup', onUp)
+  })
+  handle.addEventListener('click', (e) => e.stopPropagation())
+
+  menuEl.insertBefore(handle, menuEl.firstChild)
+}
+
+function injectLaserSizeControl(menuEl: HTMLElement) {
+  if (menuEl.querySelector('.i484-laser-size-row')) return
+
+  // Find the FormItem row containing "カーソル表示" or "Cursor Style"
+  const candidates = menuEl.querySelectorAll<HTMLElement>('div, label, span')
+  let cursorRow: HTMLElement | null = null
+  for (const el of candidates) {
+    const text = el.textContent?.trim()
+    if (text === 'カーソル表示' || text === 'Cursor Style') {
+      // Walk up to the direct child of the Settings flex container
+      let cur: HTMLElement | null = el
+      while (cur && cur.parentElement && cur.parentElement !== menuEl) {
+        if (cur.parentElement.classList.contains('flex-col') || cur.parentElement.getAttribute('flex')?.includes('col')) {
+          cursorRow = cur
+          break
+        }
+        cur = cur.parentElement
+      }
+      if (cursorRow) break
+    }
+  }
+  if (!cursorRow || !cursorRow.parentElement) return
+
+  const currentSize = getSavedLaserSize()
+
+  const row = document.createElement('div')
+  row.className = 'i484-laser-size-row'
+  row.addEventListener('click', (e) => e.stopPropagation())
+  row.addEventListener('pointerdown', (e) => e.stopPropagation())
+
+  const labelWrap = document.createElement('span')
+  labelWrap.className = 'i484-laser-size-label'
+  labelWrap.textContent = 'レーザーサイズ'
+
+  const rightWrap = document.createElement('div')
+  rightWrap.className = 'i484-laser-size-controls'
+
+  const previewDot = document.createElement('span')
+  previewDot.className = 'i484-laser-size-dot'
+  const updatePreview = (val: number) => {
+    const visual = Math.min(val, 20)
+    previewDot.style.width = `${visual}px`
+    previewDot.style.height = `${visual}px`
+    valueText.textContent = `${val}px`
+  }
+
+  const slider = document.createElement('input')
+  slider.type = 'range'
+  slider.min = '6'
+  slider.max = '32'
+  slider.step = '2'
+  slider.value = String(currentSize)
+  slider.className = 'i484-laser-size-slider'
+  slider.setAttribute('aria-label', 'レーザーサイズ')
+
+  const valueText = document.createElement('span')
+  valueText.className = 'i484-laser-size-val'
+
+  updatePreview(currentSize)
+
+  slider.addEventListener('input', () => {
+    const val = Number(slider.value)
+    applyLaserSize(val)
+    updatePreview(val)
+  })
+
+  rightWrap.appendChild(previewDot)
+  rightWrap.appendChild(slider)
+  rightWrap.appendChild(valueText)
+  row.appendChild(labelWrap)
+  row.appendChild(rightWrap)
+
+  cursorRow.insertAdjacentElement('afterend', row)
+}
+
+function enhanceSlidevUi() {
+  localizeSlidevUi()
+  const nativeMenus = document.querySelectorAll<HTMLElement>('.z-menu:not(.i484-popover-shell)')
+  for (const menuEl of nativeMenus) {
+    makeNativePopoverDraggable(menuEl)
+    injectLaserSizeControl(menuEl)
+  }
 }
 
 function handleKeydown(event: KeyboardEvent) {
   if (isEditableTarget(event.target)) return
   if (event.metaKey || event.ctrlKey || event.altKey) return
 
-  if (event.key === 'l' || event.key === 'L') {
-    toggleLaser()
-  } else if (event.key === 'f' || event.key === 'F') {
+  if (event.key === 'f' || event.key === 'F') {
     window.dispatchEvent(new CustomEvent('i484:toggle-studio'))
-  } else if (event.key === 'Escape' && laserActive.value) {
-    laserActive.value = false
-    pointerVisible.value = false
   }
 }
-
-function onStudioOpen(event: Event) {
-  const detail = (event as CustomEvent<{ open: boolean }>).detail
-  studioOpen.value = Boolean(detail?.open)
-  if (studioOpen.value) {
-    pointerVisible.value = false
-  }
-}
-
-function handlePointerMove(event: PointerEvent) {
-  if (!laserActive.value || studioOpen.value) return
-  pointerX.value = event.clientX
-  pointerY.value = event.clientY
-  pointerVisible.value = true
-}
-
-function handlePointerLeave() {
-  pointerVisible.value = false
-}
-
-watch(laserActive, broadcastState)
 
 onMounted(() => {
+  applyLaserSize(getSavedLaserSize())
   window.addEventListener('keydown', handleKeydown)
-  window.addEventListener('pointermove', handlePointerMove, { passive: true })
-  window.addEventListener('pointerleave', handlePointerLeave)
-  window.addEventListener('i484:toggle-laser', toggleLaser)
-  window.addEventListener('i484:studio-open', onStudioOpen)
-  broadcastState()
 
-  localizeSlidevUi()
-  uiObserver = new MutationObserver(() => localizeSlidevUi())
+  enhanceSlidevUi()
+  uiObserver = new MutationObserver(() => enhanceSlidevUi())
   uiObserver.observe(document.body, {
     subtree: true,
     childList: true,
@@ -82,44 +215,10 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   window.removeEventListener('keydown', handleKeydown)
-  window.removeEventListener('pointermove', handlePointerMove)
-  window.removeEventListener('pointerleave', handlePointerLeave)
-  window.removeEventListener('i484:toggle-laser', toggleLaser)
-  window.removeEventListener('i484:studio-open', onStudioOpen)
   uiObserver?.disconnect()
 })
 </script>
 
 <template>
-  <!-- Clean Laser Pointer Overlay (paused automatically while FontStudio is open) -->
-  <div v-if="laserActive && !studioOpen" class="i484-laser-layer" aria-hidden="true">
-    <div
-      v-if="pointerVisible"
-      class="i484-laser-dot"
-      :style="{ transform: `translate3d(${pointerX}px, ${pointerY}px, 0)` }"
-    />
-  </div>
+  <span class="hidden" aria-hidden="true" />
 </template>
-
-<style scoped>
-.i484-laser-layer {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 9999;
-}
-
-.i484-laser-dot {
-  position: fixed;
-  top: -7px;
-  left: -7px;
-  width: 14px;
-  height: 14px;
-  border-radius: 999px;
-  background: var(--slide-laser-color, #ef4444);
-  box-shadow:
-    0 0 0 3px color-mix(in srgb, var(--slide-laser-color, #ef4444) 32%, transparent),
-    0 0 14px color-mix(in srgb, var(--slide-laser-color, #ef4444) 85%, transparent);
-  will-change: transform;
-}
-</style>

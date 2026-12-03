@@ -13,7 +13,7 @@
   - `@media print` / `@page` / `print-color-adjust: exact` による色落ち・見切れ防止と、空間カメラ・減光の自動平坦化。
   - Playwright による全スライドのオーバーフロー自動検知＋PNG スクリーンショット出力（`scripts/qa-overflow.mjs`）。
 - **生成後の発表・ちょっとした編集機能**：
-  - Slidev 標準の Presenter Mode・Overview (`O`)・Drawing・内蔵 Editor パネル・`v-drag` に加え、`L` キーの **Laser ポインター**、`F` キーの **日本語フォント＆組版パネル**（Google Fonts・ローカルフォントのリアルタイム切替と `style.css` へのワンクリック保存）、**日本語クイックバー**を標準搭載。
+  - Slidev 標準の Presenter Mode・Overview (`O`)・Drawing・内蔵 Editor パネル・`v-drag`・標準レーザーポインター（設定パネルから **レーザーサイズ調整** 可）に加え、`F` キーまたは下部ナビバーから開ける **日本語フォント＆組版パネル**（Web / OS / ローカル書体の統合切替・太さ／倍率／`palt` 調整・`style.css` 保存）、**設定パネルのドラッグ移動**、**日本語 UI ローカライズ** を標準搭載。
 
 ## セットアップ
 

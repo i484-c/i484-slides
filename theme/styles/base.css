@@ -259,3 +259,89 @@
   color: var(--slide-accent);
   border: 1px solid color-mix(in srgb, var(--slide-accent) 28%, transparent);
 }
+
+/* Slidev native laser pointer size customization */
+.laser-pointer {
+  width: var(--i484-laser-size, 10px) !important;
+  height: var(--i484-laser-size, 10px) !important;
+  box-shadow:
+    0 0 calc(var(--i484-laser-size, 10px) * 1.4) rgba(255, 0, 0, 0.9),
+    0 0 calc(var(--i484-laser-size, 10px) * 3) rgba(255, 0, 0, 0.5) !important;
+}
+
+/* Draggable handle injected into Slidev native popovers */
+.i484-native-drag-handle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 12px 6px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid rgba(128, 128, 128, 0.16);
+  font-family: "Hiragino Kaku Gothic ProN", "IBM Plex Sans JP", sans-serif;
+  font-size: 11px;
+  opacity: 0.72;
+  cursor: grab;
+  user-select: none;
+}
+
+.i484-native-drag-handle:active {
+  cursor: grabbing;
+}
+
+.i484-native-drag-reset {
+  border: none;
+  background: rgba(128, 128, 128, 0.16);
+  color: inherit;
+  font-size: 10px;
+  padding: 1px 6px;
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.i484-native-drag-reset:hover {
+  background: rgba(128, 128, 128, 0.28);
+}
+
+/* Laser size control injected into Slidev native Settings popover */
+.i484-laser-size-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 4px 0;
+  font-family: "Hiragino Kaku Gothic ProN", "IBM Plex Sans JP", sans-serif;
+  font-size: 12.5px;
+}
+
+.i484-laser-size-label {
+  opacity: 0.8;
+  white-space: nowrap;
+}
+
+.i484-laser-size-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.i484-laser-size-dot {
+  display: inline-block;
+  border-radius: 9999px;
+  background: radial-gradient(circle, #ff4040 0%, #e00 60%, rgba(255, 0, 0, 0.35) 100%);
+  box-shadow: 0 0 6px rgba(255, 0, 0, 0.65);
+  flex-shrink: 0;
+}
+
+.i484-laser-size-slider {
+  width: 88px;
+  cursor: pointer;
+}
+
+.i484-laser-size-val {
+  min-width: 30px;
+  text-align: right;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.7;
+}
