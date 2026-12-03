@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 
 interface FontPreset {
   id: string
@@ -8,54 +8,48 @@ interface FontPreset {
   display: string
   sans: string
   mono: string
-  googleFamilies: string[]
 }
 
 const WEB_PRESETS: FontPreset[] = [
   {
     id: 'ibm-plex',
     name: 'IBM Plex（標準）',
-    note: '精密・テック・UI 親和',
+    note: '精密・テック',
     display: '"IBM Plex Sans JP", "Hiragino Kaku Gothic ProN", sans-serif',
     sans: '"IBM Plex Sans JP", "Hiragino Kaku Gothic ProN", sans-serif',
     mono: '"IBM Plex Mono", ui-monospace, monospace',
-    googleFamilies: ['IBM+Plex+Sans+JP:wght@400;500;600;700', 'IBM+Plex+Mono:wght@400;600'],
   },
   {
     id: 'shippori',
     name: 'しっぽり明朝 × Zen角ゴ',
-    note: '建築・静謐・大見出し映え',
+    note: '建築・静謐',
     display: '"Shippori Mincho B1", "Hiragino Mincho ProN", serif',
     sans: '"Zen Kaku Gothic New", "Hiragino Kaku Gothic ProN", sans-serif',
     mono: '"IBM Plex Mono", ui-monospace, monospace',
-    googleFamilies: ['Shippori+Mincho+B1:wght@600;700;800', 'Zen+Kaku+Gothic+New:wght@400;500;700', 'IBM+Plex+Mono:wght@400;600'],
   },
   {
     id: 'instrument',
     name: 'Instrument Serif 混植',
-    note: '欧文の色気 × 締まった和文',
+    note: '欧文 × 和文',
     display: '"Instrument Serif", "Zen Kaku Gothic New", sans-serif',
     sans: '"Zen Kaku Gothic New", "Hiragino Kaku Gothic ProN", sans-serif',
     mono: '"JetBrains Mono", ui-monospace, monospace',
-    googleFamilies: ['Instrument+Serif:ital@0;1', 'Zen+Kaku+Gothic+New:wght@400;500;700', 'JetBrains+Mono:wght@400;600'],
   },
   {
     id: 'kaisei',
     name: '解星オプティ × Zen角ゴ',
-    note: '軽やか・クラフト明朝',
+    note: '軽やか明朝',
     display: '"Kaisei Opti", "Hiragino Mincho ProN", serif',
     sans: '"Zen Kaku Gothic New", "Hiragino Kaku Gothic ProN", sans-serif',
     mono: '"IBM Plex Mono", ui-monospace, monospace',
-    googleFamilies: ['Kaisei+Opti:wght@500;700', 'Zen+Kaku+Gothic+New:wght@400;500;700', 'IBM+Plex+Mono:wght@400;600'],
   },
   {
     id: 'biz-ud',
     name: 'BIZ UDPゴシック',
-    note: '配布資料・高視認性',
+    note: '配布資料向け',
     display: '"BIZ UDPGothic", "Hiragino Kaku Gothic ProN", sans-serif',
     sans: '"BIZ UDPGothic", "Hiragino Kaku Gothic ProN", sans-serif',
     mono: '"IBM Plex Mono", ui-monospace, monospace',
-    googleFamilies: ['BIZ+UDPGothic:wght@400;700', 'IBM+Plex+Mono:wght@400;600'],
   },
 ]
 
@@ -84,10 +78,7 @@ const props = defineProps<{
   open: boolean
 }>()
 
-const emit = defineEmits<{
-  (e: 'close'): void
-}>()
-
+const activeTab = ref<'preset' | 'detail' | 'local'>('preset')
 const displayFont = ref(WEB_PRESETS[0].display)
 const sansFont = ref(WEB_PRESETS[0].sans)
 const monoFont = ref(WEB_PRESETS[0].mono)
@@ -158,14 +149,14 @@ function applyPreset(preset: FontPreset) {
   displayFont.value = preset.display
   sansFont.value = preset.sans
   monoFont.value = preset.mono
-  statusMsg.value = `プレビュー中：${preset.name}`
+  statusMsg.value = `適用中：${preset.name}`
 }
 
 function selectLocalFont(target: 'display' | 'sans', fontName: string) {
   const family = `"${fontName}", "Hiragino Kaku Gothic ProN", sans-serif`
   if (target === 'display') displayFont.value = family
   else sansFont.value = family
-  statusMsg.value = `ローカル書体を適用：${fontName}`
+  statusMsg.value = `${target === 'display' ? '見出し' : '本文'}：${fontName}`
 }
 
 function resetPreview() {
@@ -173,13 +164,13 @@ function resetPreview() {
   if (styleEl) styleEl.remove()
   textScale.value = 1
   paltEnabled.value = true
-  statusMsg.value = 'プレビューをリセットしました'
+  statusMsg.value = '元に戻しました'
 }
 
 async function saveToDeck() {
   if (!canSave.value || saving.value) return
   saving.value = true
-  statusMsg.value = 'style.css へ保存中...'
+  statusMsg.value = '保存中...'
   try {
     const res = await fetch('/__i484/fonts', {
       method: 'POST',
@@ -195,9 +186,9 @@ async function saveToDeck() {
     })
     const data = await res.json()
     if (res.ok && data.ok) {
-      statusMsg.value = 'style.css へ保存しました（PDF出力にも反映）'
+      statusMsg.value = 'style.css へ保存しました'
     } else {
-      statusMsg.value = `保存に失敗しました: ${data.error ?? res.status}`
+      statusMsg.value = `保存失敗: ${data.error ?? res.status}`
     }
   } catch (err) {
     statusMsg.value = `保存エラー: ${String(err)}`
@@ -226,324 +217,241 @@ watch(() => props.open, async (isOpen) => {
       canSave.value = false
     }
   }
-})
-
-function handleEscape(e: KeyboardEvent) {
-  if (e.key === 'Escape' && props.open) {
-    emit('close')
-  }
-}
-
-onMounted(() => window.addEventListener('keydown', handleEscape))
-onBeforeUnmount(() => window.removeEventListener('keydown', handleEscape))
+}, { immediate: true })
 </script>
 
 <template>
-  <aside v-if="open" class="i484-studio-drawer i484-screen-only" role="dialog" aria-label="フォント・日本語組版設定">
-    <header class="i484-studio-head">
-      <div>
-        <div class="i484-studio-title">フォント・日本語組版</div>
-        <div class="i484-studio-sub">選択するとリアルタイム反映</div>
-      </div>
-      <button type="button" class="i484-studio-close" @click="emit('close')">✕</button>
-    </header>
-
-    <div class="i484-studio-body">
-      <section class="i484-studio-sec">
-        <div class="i484-studio-label">クイック組み合わせ</div>
-        <div class="i484-preset-list">
-          <button
-            v-for="p in WEB_PRESETS"
-            :key="p.id"
-            type="button"
-            class="i484-preset-btn"
-            @click="applyPreset(p)"
-          >
-            <span class="i484-preset-name">{{ p.name }}</span>
-            <span class="i484-preset-note">{{ p.note }}</span>
-          </button>
-        </div>
-      </section>
-
-      <section class="i484-studio-sec">
-        <label class="i484-studio-label">見出し書体（Display）</label>
-        <select v-model="displayFont" class="i484-studio-select">
-          <option v-for="c in GOOGLE_FONT_CHOICES" :key="'d'+c.label" :value="c.value">{{ c.label }}</option>
-        </select>
-
-        <label class="i484-studio-label" style="margin-top: 10px;">本文書体（Sans）</label>
-        <select v-model="sansFont" class="i484-studio-select">
-          <option v-for="c in GOOGLE_FONT_CHOICES" :key="'s'+c.label" :value="c.value">{{ c.label }}</option>
-        </select>
-
-        <label class="i484-studio-label" style="margin-top: 10px;">コード・数値（Mono）</label>
-        <select v-model="monoFont" class="i484-studio-select">
-          <option v-for="c in MONO_CHOICES" :key="'m'+c.label" :value="c.value">{{ c.label }}</option>
-        </select>
-      </section>
-
-      <section v-if="localFonts.length > 0" class="i484-studio-sec">
-        <div class="i484-studio-label">この Mac のローカルフォント（{{ localFonts.length }} 件）</div>
-        <input
-          v-model="localSearch"
-          type="text"
-          class="i484-studio-input"
-          placeholder="書体名で絞り込み（例: Hiragino, Yu, Tsuku）"
-        />
-        <div class="i484-local-list">
-          <div v-for="font in filteredLocalFonts" :key="font" class="i484-local-row">
-            <span class="i484-local-name" :style="{ fontFamily: `'${font}', sans-serif` }">{{ font }}</span>
-            <span class="i484-local-actions">
-              <button type="button" @click="selectLocalFont('display', font)">見出し</button>
-              <button type="button" @click="selectLocalFont('sans', font)">本文</button>
-            </span>
-          </div>
-        </div>
-      </section>
-
-      <section class="i484-studio-sec">
-        <div class="i484-studio-label">日本語組版</div>
-        <label class="i484-studio-check">
-          <input v-model="paltEnabled" type="checkbox" />
-          <span>約物・仮名のプロポーショナル詰め（<code>palt</code>）</span>
-        </label>
-        <div class="i484-studio-range">
-          <span>本文サイズ倍率：{{ Math.round(textScale * 100) }}%</span>
-          <input v-model.number="textScale" type="range" min="0.85" max="1.2" step="0.05" />
-        </div>
-      </section>
+  <!-- Matches Slidev native Settings.vue popover styling (bg-main / text-main / border-main) -->
+  <div class="i484-font-popover text-sm select-none flex flex-col gap-2 px-4 py-1">
+    <!-- Native-style segmented tabs -->
+    <div class="i484-seg">
+      <button type="button" :class="{ 'is-on': activeTab === 'preset' }" @click="activeTab = 'preset'">組み合わせ</button>
+      <button type="button" :class="{ 'is-on': activeTab === 'detail' }" @click="activeTab = 'detail'">個別・組版</button>
+      <button type="button" :class="{ 'is-on': activeTab === 'local' }" @click="activeTab = 'local'">ローカル ({{ localFonts.length }})</button>
     </div>
 
-    <footer class="i484-studio-foot">
-      <div v-if="statusMsg" class="i484-studio-status">{{ statusMsg }}</div>
-      <div class="i484-studio-actions">
-        <button type="button" class="i484-btn-ghost" @click="resetPreview">リセット</button>
-        <button
-          type="button"
-          class="i484-btn-primary"
-          :disabled="!canSave || saving"
-          @click="saveToDeck"
-        >
-          {{ canSave ? 'style.css に保存' : 'dev 起動時のみ保存可' }}
-        </button>
+    <!-- Tab 1: Presets -->
+    <div v-if="activeTab === 'preset'" class="flex flex-col gap-1">
+      <button
+        v-for="p in WEB_PRESETS"
+        :key="p.id"
+        type="button"
+        class="i484-row-btn"
+        @click="applyPreset(p)"
+      >
+        <span class="font-medium">{{ p.name }}</span>
+        <span class="opacity-60 text-xs">{{ p.note }}</span>
+      </button>
+    </div>
+
+    <!-- Tab 2: Individual + Japanese typography -->
+    <div v-if="activeTab === 'detail'" class="flex flex-col gap-2">
+      <div class="i484-form-row">
+        <span class="opacity-75 text-xs">見出し</span>
+        <select v-model="displayFont" class="i484-native-select">
+          <option v-for="c in GOOGLE_FONT_CHOICES" :key="'d'+c.label" :value="c.value">{{ c.label }}</option>
+        </select>
       </div>
-    </footer>
-  </aside>
+      <div class="i484-form-row">
+        <span class="opacity-75 text-xs">本文</span>
+        <select v-model="sansFont" class="i484-native-select">
+          <option v-for="c in GOOGLE_FONT_CHOICES" :key="'s'+c.label" :value="c.value">{{ c.label }}</option>
+        </select>
+      </div>
+      <div class="i484-form-row">
+        <span class="opacity-75 text-xs">等幅</span>
+        <select v-model="monoFont" class="i484-native-select">
+          <option v-for="c in MONO_CHOICES" :key="'m'+c.label" :value="c.value">{{ c.label }}</option>
+        </select>
+      </div>
+      <div class="h-1px opacity-10 bg-current w-full my-0.5" />
+      <label class="flex items-center justify-between text-xs cursor-pointer">
+        <span class="opacity-75">約物詰め（palt）</span>
+        <input v-model="paltEnabled" type="checkbox" />
+      </label>
+      <div class="flex items-center justify-between gap-2 text-xs">
+        <span class="opacity-75">本文倍率 ({{ Math.round(textScale * 100) }}%)</span>
+        <input v-model.number="textScale" type="range" min="0.85" max="1.2" step="0.05" class="w-32" />
+      </div>
+    </div>
+
+    <!-- Tab 3: Local macOS fonts -->
+    <div v-if="activeTab === 'local'" class="flex flex-col gap-1.5">
+      <input
+        v-model="localSearch"
+        type="text"
+        class="i484-native-input"
+        placeholder="書体名で検索..."
+      />
+      <div class="i484-local-scroll">
+        <div v-if="filteredLocalFonts.length === 0" class="text-xs opacity-60 py-2 text-center">
+          該当するローカル書体がありません
+        </div>
+        <div v-for="font in filteredLocalFonts" :key="font" class="i484-local-item">
+          <span class="truncate text-xs" :style="{ fontFamily: `'${font}', sans-serif` }">{{ font }}</span>
+          <span class="flex gap-1 shrink-0">
+            <button type="button" class="i484-mini-btn" @click="selectLocalFont('display', font)">見出し</button>
+            <button type="button" class="i484-mini-btn" @click="selectLocalFont('sans', font)">本文</button>
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <div class="h-1px opacity-10 bg-current w-full my-0.5" />
+
+    <div v-if="statusMsg" class="text-xs opacity-70">{{ statusMsg }}</div>
+
+    <div class="flex items-center justify-between gap-2 pt-0.5">
+      <button type="button" class="i484-foot-btn" @click="resetPreview">リセット</button>
+      <button
+        type="button"
+        class="i484-foot-btn is-primary"
+        :disabled="!canSave || saving"
+        @click="saveToDeck"
+      >
+        {{ canSave ? 'style.css に保存' : 'dev 時のみ保存可' }}
+      </button>
+    </div>
+  </div>
 </template>
 
 <style scoped>
-.i484-studio-drawer {
-  position: fixed;
-  top: 14px;
-  right: 14px;
-  bottom: 14px;
-  width: 348px;
-  background: rgba(20, 20, 19, 0.96);
-  color: #f2f1ec;
-  border: 1px solid rgba(242, 241, 236, 0.18);
-  border-radius: 4px;
-  z-index: 10000;
-  display: flex;
-  flex-direction: column;
+.i484-font-popover {
+  width: 320px;
   font-family: "Hiragino Kaku Gothic ProN", "IBM Plex Sans JP", sans-serif;
-  font-size: 13px;
-  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.42);
-  backdrop-filter: blur(10px);
 }
 
-.i484-studio-head {
+.i484-seg {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px;
+  padding: 2px;
+  border-radius: 5px;
+  background: rgba(128, 128, 128, 0.12);
+}
+
+.i484-seg button {
+  border: none;
+  background: transparent;
+  color: inherit;
+  font-size: 11.5px;
+  padding: 4px 6px;
+  border-radius: 4px;
+  cursor: pointer;
+  opacity: 0.72;
+}
+
+.i484-seg button.is-on {
+  background: rgba(128, 128, 128, 0.22);
+  font-weight: 600;
+  opacity: 1;
+}
+
+.i484-row-btn {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 14px 16px;
-  border-bottom: 1px solid rgba(242, 241, 236, 0.14);
-}
-
-.i484-studio-title {
-  font-weight: 700;
-  font-size: 14px;
-}
-
-.i484-studio-sub {
-  font-size: 11px;
-  color: #9e9d96;
-  margin-top: 2px;
-}
-
-.i484-studio-close {
-  background: transparent;
-  border: 1px solid rgba(242, 241, 236, 0.2);
-  color: #f2f1ec;
-  width: 28px;
-  height: 28px;
-  border-radius: 3px;
-  cursor: pointer;
-}
-
-.i484-studio-body {
-  flex: 1 1 auto;
-  overflow-y: auto;
-  padding: 14px 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.i484-studio-sec {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.i484-studio-label {
-  font-size: 11px;
-  font-weight: 600;
-  color: #b8afa3;
-  letter-spacing: 0.04em;
-}
-
-.i484-preset-list {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.i484-preset-btn {
+  gap: 8px;
+  width: 100%;
   text-align: left;
-  background: #1e1e1c;
-  border: 1px solid rgba(242, 241, 236, 0.14);
-  color: #f2f1ec;
-  padding: 8px 10px;
-  border-radius: 3px;
+  background: transparent;
+  color: inherit;
+  border: none;
+  padding: 6px 8px;
+  border-radius: 4px;
   cursor: pointer;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.i484-preset-btn:hover {
-  border-color: rgba(242, 241, 236, 0.45);
-}
-
-.i484-preset-name {
-  font-weight: 600;
   font-size: 12.5px;
 }
 
-.i484-preset-note {
-  font-size: 11px;
-  color: #9e9d96;
+.i484-row-btn:hover {
+  background: rgba(128, 128, 128, 0.14);
 }
 
-.i484-studio-select,
-.i484-studio-input {
+.i484-form-row {
+  display: grid;
+  grid-template-columns: 44px 1fr;
+  align-items: center;
+  gap: 8px;
+}
+
+.i484-native-select,
+.i484-native-input {
   width: 100%;
-  background: #1e1e1c;
-  color: #f2f1ec;
-  border: 1px solid rgba(242, 241, 236, 0.2);
-  border-radius: 3px;
-  padding: 7px 9px;
+  background: rgba(128, 128, 128, 0.1);
+  color: inherit;
+  border: 1px solid rgba(128, 128, 128, 0.24);
+  border-radius: 4px;
+  padding: 4px 7px;
   font-size: 12px;
 }
 
-.i484-local-list {
-  max-height: 150px;
+.i484-local-scroll {
+  max-height: 168px;
   overflow-y: auto;
-  border: 1px solid rgba(242, 241, 236, 0.14);
-  border-radius: 3px;
-  background: #161614;
+  border: 1px solid rgba(128, 128, 128, 0.2);
+  border-radius: 4px;
+  padding: 2px;
 }
 
-.i484-local-row {
+.i484-local-item {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  padding: 6px 8px;
-  border-bottom: 1px solid rgba(242, 241, 236, 0.08);
+  gap: 6px;
+  padding: 4px 6px;
+  border-radius: 3px;
 }
 
-.i484-local-name {
-  font-size: 12px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.i484-local-item:hover {
+  background: rgba(128, 128, 128, 0.1);
 }
 
-.i484-local-actions {
-  display: inline-flex;
-  gap: 4px;
-  flex-shrink: 0;
-}
-
-.i484-local-actions button {
-  background: #272724;
-  border: 1px solid rgba(242, 241, 236, 0.2);
-  color: #f2f1ec;
-  font-size: 10.5px;
-  padding: 2px 6px;
-  border-radius: 2px;
-  cursor: pointer;
-}
-
-.i484-studio-check {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 12px;
-  cursor: pointer;
-}
-
-.i484-studio-range {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  font-size: 12px;
-  margin-top: 6px;
-}
-
-.i484-studio-foot {
-  padding: 12px 16px;
-  border-top: 1px solid rgba(242, 241, 236, 0.14);
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.i484-studio-status {
-  font-size: 11px;
-  color: #b8afa3;
-}
-
-.i484-studio-actions {
-  display: grid;
-  grid-template-columns: 0.7fr 1.3fr;
-  gap: 8px;
-}
-
-.i484-btn-ghost {
+.i484-mini-btn {
+  border: 1px solid rgba(128, 128, 128, 0.28);
   background: transparent;
-  border: 1px solid rgba(242, 241, 236, 0.25);
-  color: #f2f1ec;
-  padding: 8px 10px;
+  color: inherit;
+  font-size: 10.5px;
+  padding: 1px 6px;
   border-radius: 3px;
   cursor: pointer;
-  font-size: 12px;
 }
 
-.i484-btn-primary {
+.i484-mini-btn:hover {
+  background: rgba(128, 128, 128, 0.16);
+}
+
+.i484-foot-btn {
+  border: 1px solid rgba(128, 128, 128, 0.28);
+  background: transparent;
+  color: inherit;
+  font-size: 12px;
+  padding: 5px 10px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.i484-foot-btn:hover {
+  background: rgba(128, 128, 128, 0.14);
+}
+
+.i484-foot-btn.is-primary {
+  background: currentColor;
+  border-color: transparent;
+  font-weight: 600;
+}
+
+.i484-foot-btn.is-primary {
+  background: #141413;
+  color: #f5f5f5;
+}
+
+:global(html.dark) .i484-foot-btn.is-primary {
   background: #f2f1ec;
   color: #141413;
-  border: none;
-  padding: 8px 10px;
-  border-radius: 3px;
-  font-weight: 700;
-  cursor: pointer;
-  font-size: 12px;
 }
 
-.i484-btn-primary:disabled {
-  opacity: 0.45;
+.i484-foot-btn:disabled {
+  opacity: 0.4;
   cursor: not-allowed;
 }
 </style>

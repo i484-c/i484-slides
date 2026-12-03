@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from 'vue'
+import FontStudio from './components/FontStudio.vue'
 
+const menuWrapper = ref<HTMLDivElement>()
 const studioOpen = ref(false)
 const laserActive = ref(false)
 
 function toggleStudio() {
-  window.dispatchEvent(new CustomEvent('i484:toggle-studio'))
+  studioOpen.value = !studioOpen.value
 }
 
 function toggleLaser() {
@@ -13,34 +15,68 @@ function toggleLaser() {
 }
 
 function onStateSync(event: Event) {
-  const detail = (event as CustomEvent<{ studioOpen: boolean; laserActive: boolean }>).detail
+  const detail = (event as CustomEvent<{ laserActive: boolean }>).detail
   if (!detail) return
-  studioOpen.value = detail.studioOpen
   laserActive.value = detail.laserActive
+}
+
+function onGlobalToggleStudio() {
+  studioOpen.value = !studioOpen.value
+}
+
+function onDocumentClick(event: MouseEvent) {
+  if (!studioOpen.value) return
+  const target = event.target as Node | null
+  if (menuWrapper.value && target && !menuWrapper.value.contains(target)) {
+    studioOpen.value = false
+  }
+}
+
+function onKeydown(event: KeyboardEvent) {
+  if (event.key === 'Escape' && studioOpen.value) {
+    studioOpen.value = false
+  }
 }
 
 onMounted(() => {
   window.addEventListener('i484:state', onStateSync)
+  window.addEventListener('i484:toggle-studio', onGlobalToggleStudio)
+  document.addEventListener('mousedown', onDocumentClick)
+  window.addEventListener('keydown', onKeydown)
 })
 
 onBeforeUnmount(() => {
   window.removeEventListener('i484:state', onStateSync)
+  window.removeEventListener('i484:toggle-studio', onGlobalToggleStudio)
+  document.removeEventListener('mousedown', onDocumentClick)
+  window.removeEventListener('keydown', onKeydown)
 })
 </script>
 
 <template>
   <div class="w-1px m-2 bg-current opacity-15" />
 
-  <button
-    type="button"
-    class="slidev-icon-btn i484-nav-chip"
-    :class="{ 'is-active': studioOpen }"
-    title="フォント・日本語組版 (F)"
-    @click="toggleStudio"
-  >
-    <span>フォント</span>
-    <span v-if="studioOpen" class="i484-nav-indicator" />
-  </button>
+  <!-- Matches Slidev native MenuButton.vue popover placement (above bottom nav bar) -->
+  <div ref="menuWrapper" class="flex relative">
+    <button
+      type="button"
+      class="slidev-icon-btn i484-nav-chip"
+      :class="{ 'is-active': studioOpen }"
+      title="フォント・日本語組版 (F)"
+      @click="toggleStudio"
+    >
+      <span>フォント</span>
+      <span v-if="studioOpen" class="i484-nav-indicator" />
+    </button>
+
+    <div
+      v-if="studioOpen"
+      class="bg-main text-main shadow-xl absolute bottom-10 right-0 z-menu py-2"
+      border="~ main rounded-md"
+    >
+      <FontStudio :open="studioOpen" />
+    </div>
+  </div>
 
   <button
     type="button"
