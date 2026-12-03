@@ -33,6 +33,35 @@
   transform: translateY(6px);
 }
 
+/* SVG diagram stroke-draw primitive (works with v-click) */
+.i484-draw-line {
+  stroke-dasharray: 420;
+  stroke-dashoffset: 0;
+  transition:
+    stroke-dashoffset var(--slide-duration-camera) var(--slide-ease),
+    opacity var(--slide-duration-fast) var(--slide-ease);
+}
+
+.i484-draw-line.slidev-vclick-hidden {
+  stroke-dashoffset: 420;
+  opacity: 0;
+  transform: none;
+}
+
+/* Crisp scale/slide reveal for SVG nodes & graphic blocks */
+.i484-reveal-scale {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition:
+    opacity var(--slide-duration-base) var(--slide-ease),
+    transform var(--slide-duration-base) var(--slide-ease);
+}
+
+.i484-reveal-scale.slidev-vclick-hidden {
+  opacity: 0;
+  transform: scale(0.94);
+}
+
 /* Shiki Magic Move polish */
 .shiki-magic-move-move {
   transition: all var(--slide-duration-base) var(--slide-ease) !important;

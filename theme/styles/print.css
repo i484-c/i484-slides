@@ -44,4 +44,10 @@
   .i484-camera-node.is-dimmed {
     opacity: 1 !important;
   }
+
+  .i484-draw-line,
+  .i484-draw-line.slidev-vclick-hidden {
+    stroke-dashoffset: 0 !important;
+    opacity: 1 !important;
+  }
 }

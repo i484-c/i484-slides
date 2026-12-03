@@ -2,13 +2,17 @@
 defineProps<{
   kicker?: string
   align?: 'left' | 'center'
+  tone?: 'default' | 'invert'
   footer?: string
   hideFooter?: boolean
 }>()
 </script>
 
 <template>
-  <div class="slidev-layout i484-statement" :class="align === 'center' ? 'is-center' : 'is-left'">
+  <div
+    class="slidev-layout i484-statement"
+    :class="[align === 'center' ? 'is-center' : 'is-left', { 'i484-tone-invert': tone === 'invert' }]"
+  >
     <div class="i484-statement-body">
       <div v-if="kicker" class="i484-kicker">{{ kicker }}</div>
       <div class="i484-statement-slot">

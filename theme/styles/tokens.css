@@ -60,6 +60,15 @@
 
   /* Presenter Laser */
   --slide-laser-color: #ef4444;
+
+  /* Invert Surface Tokens (for contrast break slides inside light decks) */
+  --slide-invert-bg: #141413;
+  --slide-invert-surface: #1e1e1c;
+  --slide-invert-surface-subtle: #262623;
+  --slide-invert-fg: #f2f1ec;
+  --slide-invert-fg-muted: #9e9d96;
+  --slide-invert-border: rgba(242, 241, 236, 0.16);
+  --slide-invert-border-strong: rgba(242, 241, 236, 0.34);
 }
 
 html.dark {
@@ -76,4 +85,26 @@ html.dark {
   --slide-code-bg: #0c0c0e;
   --slide-code-fg: #f4f4f5;
   --slide-mark: color-mix(in srgb, var(--slide-accent) 34%, transparent);
+
+  /* Invert Surface Tokens (for light contrast break slides inside dark decks) */
+  --slide-invert-bg: #f5f5f3;
+  --slide-invert-surface: #ffffff;
+  --slide-invert-surface-subtle: #eae9e4;
+  --slide-invert-fg: #141413;
+  --slide-invert-fg-muted: #595955;
+  --slide-invert-border: rgba(20, 20, 19, 0.14);
+  --slide-invert-border-strong: rgba(20, 20, 19, 0.3);
+}
+
+/* Per-slide tone inversion helper */
+.i484-tone-invert {
+  --slide-bg: var(--slide-invert-bg);
+  --slide-surface: var(--slide-invert-surface);
+  --slide-surface-subtle: var(--slide-invert-surface-subtle);
+  --slide-fg: var(--slide-invert-fg);
+  --slide-fg-muted: var(--slide-invert-fg-muted);
+  --slide-border: var(--slide-invert-border);
+  --slide-border-strong: var(--slide-invert-border-strong);
+  background-color: var(--slide-bg);
+  color: var(--slide-fg);
 }

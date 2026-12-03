@@ -3,11 +3,12 @@ defineProps<{
   number?: string | number
   kicker?: string
   subtitle?: string
+  tone?: 'default' | 'invert'
 }>()
 </script>
 
 <template>
-  <div class="slidev-layout i484-section">
+  <div class="slidev-layout i484-section" :class="{ 'i484-tone-invert': tone === 'invert' }">
     <div class="i484-section-grid">
       <div v-if="number !== undefined" class="i484-section-num i484-mono">
         {{ String(number).padStart(2, '0') }}
