@@ -115,8 +115,6 @@ subtitle: 横遷移（slide-left）で本編を進み、縦遷移（slide-up）�
 transition: slide-up
 ---
 
-<DepthBranch :sections="['導入', '動き', '深掘り', 'まとめ']" :section-index="1" :depth="0" :max-depth="1" />
-
 # 本編から「深掘り」へ縦に潜る
 
 ---
@@ -126,8 +124,6 @@ title: ステップごとのピント切替で視線を誘導する
 subtitle: 縦遷移で深掘りし、FocusList で1項目ずつ強調
 transition: slide-left
 ---
-
-<DepthBranch :sections="['導入', '動き', '深掘り', 'まとめ']" :section-index="1" :depth="1" :max-depth="1" />
 
 <FocusList
   :items="[

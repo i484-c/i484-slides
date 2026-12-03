@@ -28,7 +28,6 @@
 
 - `<CameraStage :stops="[...]">` / `<CameraNode id="..." :x="..." :y="..." :width="280" tag="..." title="...">`
 - `<FocusList :items="[{ title, detail, badge }]" />`
-- `<DepthBranch :sections="[...]" :section-index="0" :depth="0" :max-depth="2" />`
 - `<MetricCard label="..." value="..." note="..." accent>`
 - `<Callout title="..." tone="accent|neutral|warning">`
 - Slidev 標準 `<v-drag>` / `<v-drag-arrow>`（図や注釈の位置をブラウザ上で微調整したい場合）

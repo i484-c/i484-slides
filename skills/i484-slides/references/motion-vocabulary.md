@@ -31,7 +31,6 @@
 - **2D 構造遷移**：
   - 本編（章の横移動）：`transition: slide-left`
   - 深掘り（詳細へ縦移動）：`transition: slide-up`
-  - 画面右上に `<DepthBranch :sections="[...]" :section-index="1" :depth="1" :max-depth="2" />` を置いて現在地を可視化する。
 - **ステップごとのピント切替**：
   - `<FocusList :items="[...]" />` を使うと、クリックごとに該当項目が強調され、他項目が減光される。
   - 最終クリックおよび `@media print` では全項目が `opacity: 1` に戻る。

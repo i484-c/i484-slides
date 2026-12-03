@@ -8,7 +8,7 @@
 - **「次へ」だけで動く 3 系統のモーション語彙**：
   1. **要素モーフィング**：Shiki Magic Move・View Transitions・`v-mark`
   2. **空間カメラ・俯瞰**：`CameraStage` ＋ `CameraNode`（パン＆ズーム→全体俯瞰）
-  3. **2D 構造とフォーカス**：`slide-left`（本編）× `slide-up`（深掘り）＋ `DepthBranch` ＋ `FocusList`
+  3. **2D 構造とフォーカス**：`slide-left`（本編）× `slide-up`（深掘り）＋ `FocusList`
 - **PDF 安定出力と Playwright 自動 QA**：
   - `@media print` / `@page` / `print-color-adjust: exact` による色落ち・見切れ防止と、空間カメラ・減光の自動平坦化。
   - Playwright による全スライドのオーバーフロー自動検知＋PNG スクリーンショット出力（`scripts/qa-overflow.mjs`）。
