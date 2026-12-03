@@ -1,0 +1,22 @@
+/*
+ * Example Deck Style Override (Handout / PDF Mode)
+ * ------------------------------------------------
+ * High-contrast light paper palette tuned for crisp PDF reading and printing.
+ */
+
+:root {
+  --slide-bg: #f6f4ef;
+  --slide-surface: #ffffff;
+  --slide-surface-subtle: #ede9e0;
+  --slide-fg: #1c1b18;
+  --slide-fg-muted: #57534a;
+  --slide-accent: #255091;
+  --slide-accent-soft: color-mix(in srgb, var(--slide-accent) 10%, var(--slide-surface));
+  --slide-accent-contrast: #ffffff;
+  --slide-border: color-mix(in srgb, var(--slide-fg) 14%, transparent);
+  --slide-border-strong: color-mix(in srgb, var(--slide-fg) 28%, transparent);
+  --slide-radius: 4px;
+  --slide-font-sans: "BIZ UDPGothic", "Hiragino Kaku Gothic ProN", sans-serif;
+  --slide-font-display: "BIZ UDPGothic", "Hiragino Kaku Gothic ProN", sans-serif;
+  --slide-font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+}

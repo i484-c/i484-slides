@@ -1,0 +1,79 @@
+/*
+ * i484-slides Neutral Design Token Contract
+ * -----------------------------------------
+ * Override any of these custom properties in your deck's `style.css`
+ * to establish the visual identity chosen for that presentation or handout.
+ */
+
+:root {
+  /* Palette (Neutral Light fallback) */
+  --slide-bg: #f8f8f6;
+  --slide-surface: #ffffff;
+  --slide-surface-subtle: #f1f0ec;
+  --slide-fg: #161615;
+  --slide-fg-muted: #5a5955;
+  --slide-accent: #1d4ed8;
+  --slide-accent-soft: color-mix(in srgb, var(--slide-accent) 12%, var(--slide-surface));
+  --slide-accent-contrast: #ffffff;
+  --slide-border: color-mix(in srgb, var(--slide-fg) 14%, transparent);
+  --slide-border-strong: color-mix(in srgb, var(--slide-fg) 28%, transparent);
+
+  /* Code & Semantic */
+  --slide-code-bg: #18181b;
+  --slide-code-fg: #f4f4f5;
+  --slide-mark: color-mix(in srgb, var(--slide-accent) 28%, transparent);
+  --slide-success: #15803d;
+  --slide-warning: #b45309;
+  --slide-danger: #b91c1c;
+
+  /* Typography (Override via deck frontmatter `fonts:` or deck `style.css`) */
+  --slide-font-sans: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", "Meiryo", system-ui, -apple-system, sans-serif;
+  --slide-font-display: var(--slide-font-sans);
+  --slide-font-mono: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+
+  /* Type Scale (1280x720 fixed canvas) */
+  --slide-text-base: 22px;
+  --slide-text-sm: 17px;
+  --slide-text-xs: 14px;
+  --slide-text-h1: 48px;
+  --slide-text-h2: 34px;
+  --slide-text-h3: 25px;
+  --slide-leading-body: 1.55;
+  --slide-leading-heading: 1.2;
+
+  /* Geometry & Safe Area (1280x720) */
+  --slide-width: 1280px;
+  --slide-height: 720px;
+  --slide-pad-x: 68px;
+  --slide-pad-y: 52px;
+  --slide-gap: 28px;
+  --slide-header-h: 72px;
+  --slide-footer-h: 36px;
+  --slide-radius: 6px;
+  --slide-radius-sm: 3px;
+
+  /* Motion */
+  --slide-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --slide-duration-fast: 180ms;
+  --slide-duration-base: 380ms;
+  --slide-duration-camera: 720ms;
+
+  /* Presenter Laser */
+  --slide-laser-color: #ef4444;
+}
+
+html.dark {
+  --slide-bg: #111113;
+  --slide-surface: #1b1b1f;
+  --slide-surface-subtle: #232329;
+  --slide-fg: #f3f3f1;
+  --slide-fg-muted: #a1a1aa;
+  --slide-accent: #60a5fa;
+  --slide-accent-soft: color-mix(in srgb, var(--slide-accent) 16%, var(--slide-surface));
+  --slide-accent-contrast: #0b0b0d;
+  --slide-border: color-mix(in srgb, var(--slide-fg) 15%, transparent);
+  --slide-border-strong: color-mix(in srgb, var(--slide-fg) 30%, transparent);
+  --slide-code-bg: #0c0c0e;
+  --slide-code-fg: #f4f4f5;
+  --slide-mark: color-mix(in srgb, var(--slide-accent) 34%, transparent);
+}

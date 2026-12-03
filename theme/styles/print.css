@@ -1,0 +1,47 @@
+/*
+ * i484-slides Print & PDF Stability Layer
+ * ---------------------------------------
+ * Ensures exact colors, crisp page breaks, and flat motion states
+ * during `slidev export` and browser printing.
+ */
+
+@page {
+  size: 1280px 720px;
+  margin: 0;
+}
+
+@media print {
+  *,
+  *::before,
+  *::after {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    animation-duration: 0ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0ms !important;
+    transition-delay: 0ms !important;
+  }
+
+  /* Hide interactive presenter chrome in PDF */
+  .i484-laser-layer,
+  .i484-screen-only {
+    display: none !important;
+  }
+
+  /* Flatten focus dimming so handout PDF is 100% legible */
+  .i484-focus-item,
+  .i484-focus-item.is-dimmed {
+    opacity: 1 !important;
+    filter: none !important;
+    transform: none !important;
+  }
+
+  /* Flatten spatial camera to clean overview frame in print */
+  .i484-camera-world {
+    transform: translate(0px, 0px) scale(1) rotate(0deg) !important;
+  }
+
+  .i484-camera-node.is-dimmed {
+    opacity: 1 !important;
+  }
+}

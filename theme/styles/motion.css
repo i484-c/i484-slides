@@ -1,0 +1,59 @@
+/*
+ * i484-slides Motion Grammar
+ * --------------------------
+ * Curated transitions for:
+ * 1. Element morphing (View Transitions + Shiki Magic Move + v-mark)
+ * 2. Spatial camera (CameraStage pan/zoom)
+ * 3. 2D structural navigation & click focus
+ */
+
+/* View Transitions timing */
+::view-transition-group(*) {
+  animation-duration: var(--slide-duration-base);
+  animation-timing-function: var(--slide-ease);
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--slide-duration-base);
+  animation-timing-function: var(--slide-ease);
+}
+
+/* v-click smooth reveal without layout jump */
+.slidev-vclick-target {
+  transition:
+    opacity var(--slide-duration-fast) var(--slide-ease),
+    transform var(--slide-duration-fast) var(--slide-ease),
+    filter var(--slide-duration-fast) var(--slide-ease);
+}
+
+.slidev-vclick-hidden {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(6px);
+}
+
+/* Shiki Magic Move polish */
+.shiki-magic-move-move {
+  transition: all var(--slide-duration-base) var(--slide-ease) !important;
+}
+
+.shiki-magic-move-enter-active,
+.shiki-magic-move-leave-active {
+  transition: all var(--slide-duration-base) var(--slide-ease) !important;
+}
+
+/* Reduced motion preference */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 1ms !important;
+  }
+
+  .slidev-vclick-target,
+  .i484-camera-world,
+  .i484-focus-item {
+    transition-duration: 1ms !important;
+  }
+}

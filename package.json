@@ -1,0 +1,28 @@
+{
+  "name": "@ishibashi/i484-slides",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Slidev-based HTML slide foundation and Agent Skill for presentation motion and print-stable PDF handouts.",
+  "scripts": {
+    "dev:pres": "slidev template/presentation/slides.md --open",
+    "dev:handout": "slidev template/handout/slides.md --open",
+    "build:pres": "slidev build template/presentation/slides.md --out ../../dist/presentation",
+    "build:handout": "slidev build template/handout/slides.md --out ../../dist/handout",
+    "qa:pres": "node scripts/qa-overflow.mjs --entry template/presentation/slides.md --out .qa-output/presentation",
+    "qa:handout": "node scripts/qa-overflow.mjs --entry template/handout/slides.md --out .qa-output/handout",
+    "export:pres": "node scripts/export-pdf.mjs --entry template/presentation/slides.md --out dist/presentation.pdf --mode presentation",
+    "export:handout": "node scripts/export-pdf.mjs --entry template/handout/slides.md --out dist/handout.pdf --mode handout",
+    "new": "node scripts/create-deck.mjs"
+  },
+  "dependencies": {
+    "@slidev/cli": "^52.0.0",
+    "vue": "^3.5.13"
+  },
+  "devDependencies": {
+    "playwright-chromium": "^1.52.0"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

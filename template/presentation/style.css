@@ -1,0 +1,23 @@
+/*
+ * Example Deck Style Override (Presentation Mode)
+ * -----------------------------------------------
+ * Customize these CSS variables per deck based on the prompt & audience.
+ */
+
+:root,
+html.dark {
+  --slide-bg: #111318;
+  --slide-surface: #191d26;
+  --slide-surface-subtle: #202633;
+  --slide-fg: #f3f5f8;
+  --slide-fg-muted: #a3adbf;
+  --slide-accent: #38bdf8;
+  --slide-accent-soft: color-mix(in srgb, var(--slide-accent) 16%, var(--slide-surface));
+  --slide-accent-contrast: #0b111a;
+  --slide-border: color-mix(in srgb, var(--slide-fg) 14%, transparent);
+  --slide-border-strong: color-mix(in srgb, var(--slide-fg) 28%, transparent);
+  --slide-radius: 6px;
+  --slide-font-sans: "IBM Plex Sans JP", "Hiragino Kaku Gothic ProN", sans-serif;
+  --slide-font-display: "IBM Plex Sans JP", "Hiragino Kaku Gothic ProN", sans-serif;
+  --slide-font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+}

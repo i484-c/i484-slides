@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.slidev/
+.qa-output/
+decks/*
+!decks/.gitkeep
+*.pdf
+*.log
+.DS_Store
+DESIGN.md
