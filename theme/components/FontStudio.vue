@@ -130,9 +130,19 @@ const canSave = ref(false)
 const saving = ref(false)
 const statusMsg = ref('')
 
-const displayOption = computed(() => FONT_OPTIONS.find((f) => f.value === displayFont.value))
-const sansOption = computed(() => FONT_OPTIONS.find((f) => f.value === sansFont.value))
-const monoOption = computed(() => MONO_OPTIONS.find((f) => f.value === monoFont.value))
+function normalizePrimaryFont(stack: string): string {
+  return stack.split(',')[0].replace(/["']/g, '').trim().toLowerCase()
+}
+
+const displayOption = computed(() =>
+  FONT_OPTIONS.find((f) => normalizePrimaryFont(f.value) === normalizePrimaryFont(displayFont.value)),
+)
+const sansOption = computed(() =>
+  FONT_OPTIONS.find((f) => normalizePrimaryFont(f.value) === normalizePrimaryFont(sansFont.value)),
+)
+const monoOption = computed(() =>
+  MONO_OPTIONS.find((f) => normalizePrimaryFont(f.value) === normalizePrimaryFont(monoFont.value)),
+)
 
 const displayLabel = computed(() => displayOption.value?.label ?? displayFont.value.split(',')[0].replace(/["']/g, ''))
 const sansLabel = computed(() => sansOption.value?.label ?? sansFont.value.split(',')[0].replace(/["']/g, ''))
