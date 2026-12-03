@@ -15,6 +15,7 @@
   color: var(--slide-fg);
   font-family: var(--slide-font-sans);
   font-size: var(--slide-text-base);
+  font-weight: var(--slide-weight-sans, 400);
   line-height: var(--slide-leading-body);
   padding: var(--slide-pad-y) var(--slide-pad-x);
   position: relative;
@@ -37,7 +38,7 @@
   letter-spacing: -0.015em;
   color: var(--slide-fg);
   margin: 0;
-  font-weight: 700;
+  font-weight: var(--slide-weight-display, 700);
 }
 
 .slidev-layout h1 {

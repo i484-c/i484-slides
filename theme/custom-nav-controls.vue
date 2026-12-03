@@ -57,7 +57,7 @@ onBeforeUnmount(() => {
   <div class="w-1px m-2 bg-current opacity-15" />
 
   <!-- Matches Slidev native MenuButton.vue popover placement (above bottom nav bar) -->
-  <div ref="menuWrapper" class="flex relative">
+  <div ref="menuWrapper" class="flex items-center relative">
     <button
       type="button"
       class="slidev-icon-btn i484-nav-chip"
@@ -93,15 +93,20 @@ onBeforeUnmount(() => {
 <style scoped>
 .i484-nav-chip {
   position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   font-family: "Hiragino Kaku Gothic ProN", "IBM Plex Sans JP", sans-serif;
   font-size: 12px;
   font-weight: 500;
   padding: 0 9px;
   height: 32px;
-  line-height: 32px;
+  line-height: 1;
   white-space: nowrap;
   border-radius: 4px;
   width: auto !important;
+  margin-top: auto;
+  margin-bottom: auto;
 }
 
 .i484-nav-chip.is-active {

@@ -16,6 +16,8 @@ interface FontSavePayload {
   display: string
   sans: string
   mono: string
+  displayWeight?: number
+  sansWeight?: number
   googleFontsUrl?: string
   palt?: boolean
   scale?: number
@@ -167,11 +169,16 @@ function i484FontStudioPlugin(): Plugin {
               ? '  font-feature-settings: "palt" 1;'
               : '  font-feature-settings: normal;'
 
+            const displayWeight = typeof payload.displayWeight === 'number' ? payload.displayWeight : 700
+            const sansWeight = typeof payload.sansWeight === 'number' ? payload.sansWeight : 400
+
             const studioBlock = [
               ':root {',
               `  --slide-font-display: ${payload.display};`,
               `  --slide-font-sans: ${payload.sans};`,
               `  --slide-font-mono: ${payload.mono};`,
+              `  --slide-weight-display: ${displayWeight};`,
+              `  --slide-weight-sans: ${sansWeight};`,
               `  --slide-text-base: ${Math.round(22 * scale)}px;`,
               '}',
               '.slidev-layout {',
