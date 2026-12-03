@@ -8,6 +8,7 @@ interface FontVariant {
   label: string
   weight: number
   value: string
+  group?: string
 }
 
 interface UnifiedFontOption {
@@ -122,15 +123,24 @@ const STATIC_MONO_OPTIONS: UnifiedFontOption[] = [
   makeStaticOption('sf-mono', 'SF Mono / システム等幅', 'ui-monospace, "SFMono-Regular", Menlo, monospace', [400, 600], 'OS'),
 ]
 
+const WIDTH_TOKENS: Array<[RegExp, string]> = [
+  [/[-_\s]?(Compressed)\b/i, 'Compressed'],
+  [/[-_\s]?(Condensed)\b/i, 'Condensed'],
+  [/[-_\s]?(Narrow)\b/i, 'Narrow'],
+  [/[-_\s]?(Extended|Expanded|Wide)\b/i, 'Extended'],
+  [/[-_\s]?(Normal)\b/i, '標準'],
+]
+
 const WEIGHT_NAMES: Array<[RegExp, string, number]> = [
-  [/[-_\s]?(Thin|W1)\b/i, 'Thin', 100],
   [/[-_\s]?(ExtraLight|UltraLight|W2)\b/i, 'ExtraLight', 200],
+  [/[-_\s]?(Thin|W1)\b/i, 'Thin', 100],
   [/[-_\s]?(Light|W3)\b/i, 'Light', 300],
   [/[-_\s]?(Book)\b/i, 'Book', 350],
-  [/[-_\s]?(Normal|Regular|W4)\b/i, 'Regular', 400],
+  [/[-_\s]?(Regular|W4)\b/i, 'Regular', 400],
   [/[-_\s]?(Medium|W5)\b/i, 'Medium', 500],
   [/[-_\s]?(SemiBold|DemiBold|W6)\b/i, 'SemiBold', 600],
-  [/[-_\s]?(ExtraBold|UltraBold|Heavy|W8)\b/i, 'ExtraBold', 800],
+  [/[-_\s]?(ExtraBold|UltraBold|W8)\b/i, 'ExtraBold', 800],
+  [/[-_\s]?(Heavy)\b/i, 'Heavy', 850],
   [/[-_\s]?(Black|W9)\b/i, 'Black', 900],
   [/[-_\s]?(Bold|W7)\b/i, 'Bold', 700],
 ]
@@ -162,30 +172,42 @@ function normalizePrimaryFont(stack: string): string {
   return stack.split(',')[0].replace(/["']/g, '').trim().toLowerCase()
 }
 
-// Convert local font names into UnifiedFontOption grouped by family
+// Convert local font names into UnifiedFontOption grouped by base family (combining widths & weights)
 const localFontOptions = computed<UnifiedFontOption[]>(() => {
   const map = new Map<string, UnifiedFontOption>()
 
   for (const rawName of localFonts.value) {
     let base = rawName
+    let widthGroup = '標準'
     let variantLabel = 'Regular'
     let weight = 400
+
+    for (const [regex, wGroup] of WIDTH_TOKENS) {
+      if (regex.test(base)) {
+        widthGroup = wGroup
+        base = base.replace(regex, ' ')
+        break
+      }
+    }
 
     for (const [regex, wLabel, wNum] of WEIGHT_NAMES) {
       if (regex.test(base)) {
         variantLabel = wLabel
         weight = wNum
-        base = base.replace(regex, '').replace(/[-_\s]+$/g, '').replace(/[-_]+/g, ' ').trim()
+        base = base.replace(regex, ' ')
         break
       }
     }
+
+    base = base.replace(/[-_]+/g, ' ').replace(/\s+/g, ' ').trim()
     if (!base) base = rawName
 
     const stackValue = `"${rawName}", "Hiragino Kaku Gothic ProN", sans-serif`
+    const variant: FontVariant = { label: variantLabel, weight, value: stackValue, group: widthGroup }
     const existing = map.get(base)
     if (existing) {
       if (!existing.variants.some((v) => v.value === stackValue)) {
-        existing.variants.push({ label: variantLabel, weight, value: stackValue })
+        existing.variants.push(variant)
       }
     } else {
       map.set(base, {
@@ -193,16 +215,43 @@ const localFontOptions = computed<UnifiedFontOption[]>(() => {
         label: base,
         previewFamily: stackValue,
         source: 'ローカル',
-        variants: [{ label: variantLabel, weight, value: stackValue }],
+        variants: [variant],
       })
     }
   }
 
-  return Array.from(map.values()).map((opt) => ({
-    ...opt,
-    variants: opt.variants.sort((a, b) => a.weight - b.weight),
-  }))
+  return Array.from(map.values()).map((opt) => {
+    const sorted = [...opt.variants].sort((a, b) => {
+      const ga = a.group === '標準' ? 0 : 1
+      const gb = b.group === '標準' ? 0 : 1
+      if (ga !== gb) return ga - gb
+      if ((a.group ?? '') !== (b.group ?? '')) return (a.group ?? '').localeCompare(b.group ?? '')
+      return a.weight - b.weight
+    })
+    const preview = sorted.find((v) => v.group === '標準' && v.weight >= 400 && v.weight <= 500)
+      ?? sorted.find((v) => v.group === '標準')
+      ?? sorted[0]
+    return {
+      ...opt,
+      previewFamily: preview.value,
+      variants: sorted,
+    }
+  })
 })
+
+function variantGroups(opt: UnifiedFontOption): Array<{ label: string; variants: FontVariant[] }> {
+  const groups = new Map<string, FontVariant[]>()
+  for (const v of opt.variants) {
+    const key = v.group ?? '標準'
+    const list = groups.get(key)
+    if (list) list.push(v)
+    else groups.set(key, [v])
+  }
+  if (groups.size <= 1) {
+    return [{ label: '太さ', variants: opt.variants }]
+  }
+  return Array.from(groups.entries()).map(([label, variants]) => ({ label, variants }))
+}
 
 const allDisplaySansOptions = computed<UnifiedFontOption[]>(() => [
   ...STATIC_FONT_OPTIONS,
@@ -268,19 +317,23 @@ function togglePicker(target: 'display' | 'sans' | 'mono') {
 }
 
 function pickFont(target: 'display' | 'sans' | 'mono', opt: UnifiedFontOption) {
+  const preferredPool = opt.variants.some((v) => v.group === '標準')
+    ? opt.variants.filter((v) => v.group === '標準')
+    : opt.variants
+
   if (target === 'display') {
-    const chosen = opt.variants.find((v) => v.weight === displayWeight.value)
-      ?? opt.variants[opt.variants.length - 1]
+    const chosen = preferredPool.find((v) => v.weight === displayWeight.value)
+      ?? preferredPool[preferredPool.length - 1]
     displayFont.value = chosen.value
     displayWeight.value = chosen.weight
   } else if (target === 'sans') {
-    const chosen = opt.variants.find((v) => v.weight === sansWeight.value)
-      ?? opt.variants.find((v) => v.weight === 400)
-      ?? opt.variants[0]
+    const chosen = preferredPool.find((v) => v.weight === sansWeight.value)
+      ?? preferredPool.find((v) => v.weight === 400)
+      ?? preferredPool[0]
     sansFont.value = chosen.value
     sansWeight.value = chosen.weight
   } else {
-    monoFont.value = opt.variants[0].value
+    monoFont.value = preferredPool[0].value
   }
   openPicker.value = null
 }
@@ -544,22 +597,28 @@ watch(() => props.open, async (isOpen) => {
           </div>
         </div>
 
-        <div v-if="displayOption && displayOption.variants.length > 1" class="i484-weight-row">
-          <span class="opacity-50 text-10px shrink-0">太さ</span>
-          <div class="flex gap-1 flex-wrap">
-            <button
-              v-for="v in displayOption.variants"
-              :key="'dw-' + v.value + '-' + v.weight"
-              type="button"
-              class="i484-weight-pill"
-              :class="{ 'is-on': isVariantSelected('display', displayOption, v) }"
-              :style="{ fontFamily: v.value, fontWeight: v.weight }"
-              @click="pickVariant('display', v)"
-            >
-              {{ v.label }}
-            </button>
+        <template v-if="displayOption && displayOption.variants.length > 1">
+          <div
+            v-for="grp in variantGroups(displayOption)"
+            :key="'dg-' + grp.label"
+            class="i484-weight-row"
+          >
+            <span class="opacity-50 text-10px shrink-0 pt-0.5">{{ grp.label }}</span>
+            <div class="flex gap-1 flex-wrap">
+              <button
+                v-for="v in grp.variants"
+                :key="'dw-' + v.value + '-' + v.weight"
+                type="button"
+                class="i484-weight-pill"
+                :class="{ 'is-on': isVariantSelected('display', displayOption, v) }"
+                :style="{ fontFamily: v.value, fontWeight: v.weight }"
+                @click="pickVariant('display', v)"
+              >
+                {{ v.label }}
+              </button>
+            </div>
           </div>
-        </div>
+        </template>
       </div>
 
       <!-- Sans font -->
@@ -612,22 +671,28 @@ watch(() => props.open, async (isOpen) => {
           </div>
         </div>
 
-        <div v-if="sansOption && sansOption.variants.length > 1" class="i484-weight-row">
-          <span class="opacity-50 text-10px shrink-0">太さ</span>
-          <div class="flex gap-1 flex-wrap">
-            <button
-              v-for="v in sansOption.variants"
-              :key="'sw-' + v.value + '-' + v.weight"
-              type="button"
-              class="i484-weight-pill"
-              :class="{ 'is-on': isVariantSelected('sans', sansOption, v) }"
-              :style="{ fontFamily: v.value, fontWeight: v.weight }"
-              @click="pickVariant('sans', v)"
-            >
-              {{ v.label }}
-            </button>
+        <template v-if="sansOption && sansOption.variants.length > 1">
+          <div
+            v-for="grp in variantGroups(sansOption)"
+            :key="'sg-' + grp.label"
+            class="i484-weight-row"
+          >
+            <span class="opacity-50 text-10px shrink-0 pt-0.5">{{ grp.label }}</span>
+            <div class="flex gap-1 flex-wrap">
+              <button
+                v-for="v in grp.variants"
+                :key="'sw-' + v.value + '-' + v.weight"
+                type="button"
+                class="i484-weight-pill"
+                :class="{ 'is-on': isVariantSelected('sans', sansOption, v) }"
+                :style="{ fontFamily: v.value, fontWeight: v.weight }"
+                @click="pickVariant('sans', v)"
+              >
+                {{ v.label }}
+              </button>
+            </div>
           </div>
-        </div>
+        </template>
       </div>
 
       <!-- Mono font -->
@@ -917,7 +982,7 @@ watch(() => props.open, async (isOpen) => {
 .i484-weight-row {
   margin-left: 52px;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 6px;
 }
 
