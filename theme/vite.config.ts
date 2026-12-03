@@ -182,7 +182,11 @@ function i484FontStudioPlugin(): Plugin {
               `  --slide-text-base: ${Math.round(22 * scale)}px;`,
               '}',
               '.slidev-layout {',
+              '  font-weight: var(--slide-weight-sans);',
               paltRule,
+              '}',
+              '.slidev-layout h1, .slidev-layout h2, .slidev-layout h3, .slidev-layout h4 {',
+              '  font-weight: var(--slide-weight-display) !important;',
               '}',
             ].join('\n')
 

@@ -248,7 +248,14 @@ function applyLivePreview() {
       --slide-text-base: ${Math.round(22 * textScale.value)}px !important;
     }
     .slidev-layout {
+      font-weight: var(--slide-weight-sans) !important;
       font-feature-settings: ${paltEnabled.value ? '"palt" 1' : 'normal'} !important;
+    }
+    .slidev-layout h1,
+    .slidev-layout h2,
+    .slidev-layout h3,
+    .slidev-layout h4 {
+      font-weight: var(--slide-weight-display) !important;
     }
   `
 }
