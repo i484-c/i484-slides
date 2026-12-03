@@ -247,10 +247,38 @@ function variantGroups(opt: UnifiedFontOption): Array<{ label: string; variants:
     if (list) list.push(v)
     else groups.set(key, [v])
   }
-  if (groups.size <= 1) {
-    return [{ label: '太さ', variants: opt.variants }]
-  }
   return Array.from(groups.entries()).map(([label, variants]) => ({ label, variants }))
+}
+
+function activeWidthGroup(target: 'display' | 'sans', opt: UnifiedFontOption): string {
+  const groups = variantGroups(opt)
+  if (groups.length <= 1) return groups[0]?.label ?? '標準'
+  const currentFont = target === 'display' ? displayFont.value : sansFont.value
+  const primary = normalizePrimaryFont(currentFont)
+  const matched = opt.variants.find((v) => normalizePrimaryFont(v.value) === primary)
+  return matched?.group ?? groups[0].label
+}
+
+function activeGroupVariants(target: 'display' | 'sans', opt: UnifiedFontOption): FontVariant[] {
+  const groups = variantGroups(opt)
+  if (groups.length <= 1) return opt.variants
+  const current = activeWidthGroup(target, opt)
+  return groups.find((g) => g.label === current)?.variants ?? groups[0].variants
+}
+
+function pickWidthGroup(target: 'display' | 'sans', opt: UnifiedFontOption, groupLabel: string) {
+  const grp = variantGroups(opt).find((g) => g.label === groupLabel)
+  if (!grp || grp.variants.length === 0) return
+  const currentWeight = target === 'display' ? displayWeight.value : sansWeight.value
+  const chosen = grp.variants.reduce((best, cur) =>
+    Math.abs(cur.weight - currentWeight) < Math.abs(best.weight - currentWeight) ? cur : best,
+  )
+  pickVariant(target, chosen)
+}
+
+function weightGridStyle(count: number): Record<string, string> {
+  const cols = count <= 5 ? count : 3
+  return { gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }
 }
 
 const allDisplaySansOptions = computed<UnifiedFontOption[]>(() => [
@@ -598,18 +626,29 @@ watch(() => props.open, async (isOpen) => {
         </div>
 
         <template v-if="displayOption && displayOption.variants.length > 1">
-          <div
-            v-for="grp in variantGroups(displayOption)"
-            :key="'dg-' + grp.label"
-            class="i484-weight-row"
-          >
-            <span class="opacity-50 text-10px shrink-0 pt-0.5">{{ grp.label }}</span>
-            <div class="flex gap-1 flex-wrap">
+          <div v-if="variantGroups(displayOption).length > 1" class="i484-sub-row">
+            <span class="i484-sub-label">字幅</span>
+            <div class="i484-width-seg" :style="{ gridTemplateColumns: `repeat(${variantGroups(displayOption).length}, minmax(0, 1fr))` }">
               <button
-                v-for="v in grp.variants"
+                v-for="grp in variantGroups(displayOption)"
+                :key="'dg-' + grp.label"
+                type="button"
+                class="i484-width-tab"
+                :class="{ 'is-on': activeWidthGroup('display', displayOption) === grp.label }"
+                @click="pickWidthGroup('display', displayOption, grp.label)"
+              >
+                {{ grp.label }}
+              </button>
+            </div>
+          </div>
+          <div class="i484-sub-row">
+            <span class="i484-sub-label">太さ</span>
+            <div class="i484-weight-grid" :style="weightGridStyle(activeGroupVariants('display', displayOption).length)">
+              <button
+                v-for="v in activeGroupVariants('display', displayOption)"
                 :key="'dw-' + v.value + '-' + v.weight"
                 type="button"
-                class="i484-weight-pill"
+                class="i484-weight-cell"
                 :class="{ 'is-on': isVariantSelected('display', displayOption, v) }"
                 :style="{ fontFamily: v.value, fontWeight: v.weight }"
                 @click="pickVariant('display', v)"
@@ -672,18 +711,29 @@ watch(() => props.open, async (isOpen) => {
         </div>
 
         <template v-if="sansOption && sansOption.variants.length > 1">
-          <div
-            v-for="grp in variantGroups(sansOption)"
-            :key="'sg-' + grp.label"
-            class="i484-weight-row"
-          >
-            <span class="opacity-50 text-10px shrink-0 pt-0.5">{{ grp.label }}</span>
-            <div class="flex gap-1 flex-wrap">
+          <div v-if="variantGroups(sansOption).length > 1" class="i484-sub-row">
+            <span class="i484-sub-label">字幅</span>
+            <div class="i484-width-seg" :style="{ gridTemplateColumns: `repeat(${variantGroups(sansOption).length}, minmax(0, 1fr))` }">
               <button
-                v-for="v in grp.variants"
+                v-for="grp in variantGroups(sansOption)"
+                :key="'sg-' + grp.label"
+                type="button"
+                class="i484-width-tab"
+                :class="{ 'is-on': activeWidthGroup('sans', sansOption) === grp.label }"
+                @click="pickWidthGroup('sans', sansOption, grp.label)"
+              >
+                {{ grp.label }}
+              </button>
+            </div>
+          </div>
+          <div class="i484-sub-row">
+            <span class="i484-sub-label">太さ</span>
+            <div class="i484-weight-grid" :style="weightGridStyle(activeGroupVariants('sans', sansOption).length)">
+              <button
+                v-for="v in activeGroupVariants('sans', sansOption)"
                 :key="'sw-' + v.value + '-' + v.weight"
                 type="button"
-                class="i484-weight-pill"
+                class="i484-weight-cell"
                 :class="{ 'is-on': isVariantSelected('sans', sansOption, v) }"
                 :style="{ fontFamily: v.value, fontWeight: v.weight }"
                 @click="pickVariant('sans', v)"
@@ -979,28 +1029,100 @@ watch(() => props.open, async (isOpen) => {
   color: #6ee7b7;
 }
 
-.i484-weight-row {
-  margin-left: 52px;
-  display: flex;
-  align-items: flex-start;
-  gap: 6px;
+.i484-sub-row {
+  display: grid;
+  grid-template-columns: 44px 1fr;
+  align-items: start;
+  gap: 8px;
 }
 
-.i484-weight-pill {
-  border: 1px solid rgba(128, 128, 128, 0.26);
+.i484-sub-label {
+  font-size: 10.5px;
+  opacity: 0.52;
+  padding-top: 5px;
+  text-align: right;
+  padding-right: 4px;
+}
+
+.i484-width-seg {
+  display: grid;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 5px;
+  background: rgba(128, 128, 128, 0.1);
+}
+
+.i484-width-tab {
+  border: none;
   background: transparent;
   color: inherit;
-  font-size: 10.5px;
-  padding: 1px 6px;
-  border-radius: 3px;
+  font-size: 11px;
+  padding: 3px 6px;
+  border-radius: 3.5px;
   cursor: pointer;
-  opacity: 0.72;
+  opacity: 0.68;
+  transition: background 120ms ease, opacity 120ms ease;
 }
 
-.i484-weight-pill.is-on {
-  background: rgba(128, 128, 128, 0.24);
-  border-color: currentColor;
+.i484-width-tab:hover {
+  opacity: 0.92;
+}
+
+.i484-width-tab.is-on {
+  background: #ffffff;
+  color: #141413;
+  font-weight: 600;
   opacity: 1;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+}
+
+:global(html.dark) .i484-width-tab.is-on {
+  background: rgba(255, 255, 255, 0.18);
+  color: #f5f5f5;
+  box-shadow: none;
+}
+
+.i484-weight-grid {
+  display: grid;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 5px;
+  background: rgba(128, 128, 128, 0.08);
+}
+
+.i484-weight-cell {
+  border: none;
+  background: transparent;
+  color: inherit;
+  font-size: 11px;
+  line-height: 1.25;
+  padding: 4px 4px;
+  border-radius: 3.5px;
+  cursor: pointer;
+  opacity: 0.72;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: background 120ms ease, opacity 120ms ease;
+}
+
+.i484-weight-cell:hover {
+  background: rgba(128, 128, 128, 0.12);
+  opacity: 0.95;
+}
+
+.i484-weight-cell.is-on {
+  background: #ffffff;
+  color: #141413;
+  opacity: 1;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+}
+
+:global(html.dark) .i484-weight-cell.is-on {
+  background: rgba(255, 255, 255, 0.2);
+  color: #f5f5f5;
+  box-shadow: none;
 }
 
 .i484-foot-btn {
