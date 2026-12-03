@@ -41,6 +41,9 @@
   - `.i484-draw-line`：クリックで接続線・矢印パスが滑らかに描かれる（`stroke-dashoffset`）。`@media print` では自動で完全描画状態になる。
   - `.i484-reveal-scale`：クリックでノード・ブロックが剛体レールでスッと立ち上がる。
 - **コツ**：1 枚の図解は 3〜4 クリック以内で「入口 → 処理 → 出力」が順番に立ち上がるリズムにする。
+- **Markdown × SVG 記述の鉄則**：
+  - `slides.md` 内の生 HTML / `<svg>` ブロックの中に**空行を入れない**こと（空行＋4スペースインデントは CommonMark により `<pre><code>` コードブロックへ誤変換される）。
+  - `<svg>` 内の `<text>` 要素は単位なしの `font-size="14"` ではなく、必ずインライン CSS の **`style="font-size: 14px; font-family: ...;"`** で指定すること（親の `.slidev-layout` の `font-size` 継承で文字が拡大するのを防ぐ）。
 
 ---
 
