@@ -50,8 +50,9 @@ onBeforeUnmount(() => {
 <template>
   <div class="w-1px m-2 bg-current opacity-15" />
 
-  <!-- Backdrop blocks interaction with the slide behind while FontStudio is open -->
-  <Teleport to="body">
+  <!-- Matches Slidev native MenuButton.vue popover placement (above bottom nav bar) -->
+  <div ref="menuWrapper" class="flex items-center relative">
+    <!-- Backdrop inside the same stacking context, behind the popover and above the slide -->
     <div
       v-if="studioOpen"
       class="i484-studio-backdrop"
@@ -59,13 +60,10 @@ onBeforeUnmount(() => {
       @pointerdown.stop
       @wheel.stop
     />
-  </Teleport>
 
-  <!-- Matches Slidev native MenuButton.vue popover placement (above bottom nav bar) -->
-  <div ref="menuWrapper" class="flex items-center relative">
     <button
       type="button"
-      class="slidev-icon-btn i484-nav-chip"
+      class="slidev-icon-btn i484-nav-chip i484-nav-front"
       :class="{ 'is-active': studioOpen }"
       title="フォント・日本語組版 (F)"
       @click="toggleStudio"
@@ -76,7 +74,7 @@ onBeforeUnmount(() => {
 
     <div
       v-if="studioOpen"
-      class="bg-main text-main shadow-xl absolute bottom-10 right-0 z-menu py-2 i484-popover-shell"
+      class="bg-main text-main shadow-xl absolute bottom-10 right-0 py-2 i484-popover-shell"
       border="~ main rounded-md"
       @click.stop
       @pointerdown.stop
@@ -135,14 +133,20 @@ onBeforeUnmount(() => {
   background: #ef4444;
 }
 
+.i484-nav-front {
+  position: relative;
+  z-index: 40;
+}
+
 .i484-popover-shell {
+  z-index: 50;
   cursor: default !important;
 }
 
-:global(.i484-studio-backdrop) {
+.i484-studio-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 25;
+  z-index: 10;
   background: transparent;
   cursor: default !important;
 }
