@@ -21,6 +21,9 @@ interface FontSavePayload {
   googleFontsUrl?: string
   palt?: boolean
   scale?: number
+  headingScale?: number
+  bodyScale?: number
+  monoScale?: number
 }
 
 let cachedLocalFonts: string[] | null = null
@@ -162,9 +165,12 @@ function i484FontStudioPlugin(): Plugin {
               ? `@import url("${payload.googleFontsUrl}");`
               : ''
 
-            const scale = typeof payload.scale === 'number' && Number.isFinite(payload.scale)
-              ? Math.max(0.8, Math.min(1.25, payload.scale))
-              : 1
+            const clampScale = (v: unknown, min: number, max: number) =>
+              typeof v === 'number' && Number.isFinite(v) ? Math.max(min, Math.min(max, v)) : 1
+
+            const headingScale = clampScale(payload.headingScale, 0.75, 1.3)
+            const bodyScale = clampScale(payload.bodyScale ?? payload.scale, 0.8, 1.25)
+            const monoScale = clampScale(payload.monoScale, 0.8, 1.25)
             const paltRule = payload.palt
               ? '  font-feature-settings: "palt" 1;'
               : '  font-feature-settings: normal;'
@@ -179,9 +185,12 @@ function i484FontStudioPlugin(): Plugin {
               `  --slide-font-mono: ${payload.mono};`,
               `  --slide-weight-display: ${displayWeight};`,
               `  --slide-weight-sans: ${sansWeight};`,
-              `  --slide-text-base: ${Math.round(22 * scale)}px;`,
-              `  --slide-text-sm: ${Math.round(17 * scale)}px;`,
-              `  --slide-text-xs: ${Math.round(14 * scale)}px;`,
+              `  --slide-text-h1: ${Math.round(48 * headingScale)}px;`,
+              `  --slide-text-h2: ${Math.round(34 * headingScale)}px;`,
+              `  --slide-text-h3: ${Math.round(25 * headingScale)}px;`,
+              `  --slide-text-base: ${Math.round(22 * bodyScale)}px;`,
+              `  --slide-text-sm: ${Math.round(17 * bodyScale)}px;`,
+              `  --slide-text-xs: ${Math.round(14 * monoScale)}px;`,
               '}',
               '.slidev-layout {',
               '  font-weight: var(--slide-weight-sans);',
@@ -190,7 +199,9 @@ function i484FontStudioPlugin(): Plugin {
               '.slidev-layout h1, .slidev-layout h2, .slidev-layout h3, .slidev-layout h4 {',
               '  font-weight: var(--slide-weight-display) !important;',
               '}',
-              ...(scale !== 1 ? [`.slidev-layout p, .slidev-layout li, .slidev-layout td { zoom: ${scale}; }`] : []),
+              ...(headingScale !== 1 ? [`.slidev-layout h1, .slidev-layout h2, .slidev-layout h3, .slidev-layout h4 { zoom: ${headingScale}; }`] : []),
+              ...(bodyScale !== 1 ? [`.slidev-layout p, .slidev-layout li, .slidev-layout td { zoom: ${bodyScale}; }`] : []),
+              ...(monoScale !== 1 ? [`.slidev-layout pre, .slidev-layout :not(pre) > code, .slidev-layout .i484-mono, .slidev-layout .i484-frame-footer { zoom: ${monoScale}; }`] : []),
             ].join('\n')
 
             let nextCss = upsertBlock(currentCss, IMPORT_START, IMPORT_END, importLine, 'top')

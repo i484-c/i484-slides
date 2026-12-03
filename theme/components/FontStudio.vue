@@ -123,7 +123,9 @@ const monoFont = ref(WEB_PRESETS[0].mono)
 const displayWeight = ref(700)
 const sansWeight = ref(400)
 const paltEnabled = ref(true)
-const textScale = ref(1)
+const headingScale = ref(1)
+const bodyScale = ref(1)
+const monoScale = ref(1)
 const localFonts = ref<string[]>([])
 const localSearch = ref('')
 const canSave = ref(false)
@@ -238,9 +240,16 @@ function applyLivePreview() {
     document.head.appendChild(styleEl)
   }
 
-  const zoomRule = textScale.value !== 1
-    ? `.slidev-layout p, .slidev-layout li, .slidev-layout td { zoom: ${textScale.value}; }`
-    : ''
+  const scaleRules: string[] = []
+  if (headingScale.value !== 1) {
+    scaleRules.push(`.slidev-layout h1, .slidev-layout h2, .slidev-layout h3, .slidev-layout h4 { zoom: ${headingScale.value}; }`)
+  }
+  if (bodyScale.value !== 1) {
+    scaleRules.push(`.slidev-layout p, .slidev-layout li, .slidev-layout td { zoom: ${bodyScale.value}; }`)
+  }
+  if (monoScale.value !== 1) {
+    scaleRules.push(`.slidev-layout pre, .slidev-layout :not(pre) > code, .slidev-layout .i484-mono, .slidev-layout .i484-frame-footer { zoom: ${monoScale.value}; }`)
+  }
 
   styleEl.textContent = `
     :root {
@@ -249,9 +258,12 @@ function applyLivePreview() {
       --slide-font-mono: ${monoFont.value} !important;
       --slide-weight-display: ${displayWeight.value} !important;
       --slide-weight-sans: ${sansWeight.value} !important;
-      --slide-text-base: ${Math.round(22 * textScale.value)}px !important;
-      --slide-text-sm: ${Math.round(17 * textScale.value)}px !important;
-      --slide-text-xs: ${Math.round(14 * textScale.value)}px !important;
+      --slide-text-h1: ${Math.round(48 * headingScale.value)}px !important;
+      --slide-text-h2: ${Math.round(34 * headingScale.value)}px !important;
+      --slide-text-h3: ${Math.round(25 * headingScale.value)}px !important;
+      --slide-text-base: ${Math.round(22 * bodyScale.value)}px !important;
+      --slide-text-sm: ${Math.round(17 * bodyScale.value)}px !important;
+      --slide-text-xs: ${Math.round(14 * monoScale.value)}px !important;
     }
     .slidev-layout {
       font-weight: var(--slide-weight-sans) !important;
@@ -263,7 +275,7 @@ function applyLivePreview() {
     .slidev-layout h4 {
       font-weight: var(--slide-weight-display) !important;
     }
-    ${zoomRule}
+    ${scaleRules.join('\n')}
   `
 }
 
@@ -308,7 +320,9 @@ function selectLocalVariant(target: 'display' | 'sans', rawName: string, weight:
 function resetPreview() {
   const styleEl = document.getElementById('i484-live-font-style')
   if (styleEl) styleEl.remove()
-  textScale.value = 1
+  headingScale.value = 1
+  bodyScale.value = 1
+  monoScale.value = 1
   displayWeight.value = 700
   sansWeight.value = 400
   paltEnabled.value = true
@@ -331,7 +345,9 @@ async function saveToDeck() {
         sansWeight: sansWeight.value,
         googleFontsUrl: buildGoogleFontsUrl(),
         palt: paltEnabled.value,
-        scale: textScale.value,
+        headingScale: headingScale.value,
+        bodyScale: bodyScale.value,
+        monoScale: monoScale.value,
       }),
     })
     const data = await res.json()
@@ -347,7 +363,7 @@ async function saveToDeck() {
   }
 }
 
-watch([displayFont, sansFont, monoFont, displayWeight, sansWeight, paltEnabled, textScale], () => {
+watch([displayFont, sansFont, monoFont, displayWeight, sansWeight, paltEnabled, headingScale, bodyScale, monoScale], () => {
   if (props.open) applyLivePreview()
 })
 
@@ -489,7 +505,7 @@ watch(() => props.open, async (isOpen) => {
       <!-- Mono font -->
       <div class="flex flex-col gap-1">
         <div class="i484-form-row">
-          <span class="opacity-75 text-xs">等幅</span>
+          <span class="opacity-75 text-xs">コード</span>
           <button
             type="button"
             class="i484-picker-trigger"
@@ -519,9 +535,19 @@ watch(() => props.open, async (isOpen) => {
         <span class="opacity-75">約物詰め（palt）</span>
         <input v-model="paltEnabled" type="checkbox" />
       </label>
-      <div class="flex items-center justify-between gap-2 text-xs">
-        <span class="opacity-75">本文倍率 ({{ Math.round(textScale * 100) }}%)</span>
-        <input v-model.number="textScale" type="range" min="0.85" max="1.2" step="0.05" class="w-32" />
+      <div class="flex flex-col gap-1.5">
+        <div class="flex items-center justify-between gap-2 text-xs">
+          <span class="opacity-75">見出し倍率 ({{ Math.round(headingScale * 100) }}%)</span>
+          <input v-model.number="headingScale" type="range" min="0.75" max="1.3" step="0.05" class="w-32" />
+        </div>
+        <div class="flex items-center justify-between gap-2 text-xs">
+          <span class="opacity-75">本文倍率 ({{ Math.round(bodyScale * 100) }}%)</span>
+          <input v-model.number="bodyScale" type="range" min="0.8" max="1.25" step="0.05" class="w-32" />
+        </div>
+        <div class="flex items-center justify-between gap-2 text-xs">
+          <span class="opacity-75">コード・注釈 ({{ Math.round(monoScale * 100) }}%)</span>
+          <input v-model.number="monoScale" type="range" min="0.8" max="1.25" step="0.05" class="w-32" />
+        </div>
       </div>
     </div>
 
