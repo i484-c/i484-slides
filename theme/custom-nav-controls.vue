@@ -38,26 +38,29 @@ onBeforeUnmount(() => {
     title="フォント・日本語組版 (F)"
     @click="toggleStudio"
   >
-    フォント
+    <span>フォント</span>
+    <span v-if="studioOpen" class="i484-nav-indicator" />
   </button>
 
   <button
     type="button"
     class="slidev-icon-btn i484-nav-chip"
-    :class="{ 'is-active': laserActive }"
+    :class="{ 'is-active is-laser': laserActive }"
     title="レーザーポインター (L)"
     @click="toggleLaser"
   >
-    レーザー
+    <span>レーザー</span>
+    <span v-if="laserActive" class="i484-nav-indicator is-laser" />
   </button>
 </template>
 
 <style scoped>
 .i484-nav-chip {
+  position: relative;
   font-family: "Hiragino Kaku Gothic ProN", "IBM Plex Sans JP", sans-serif;
   font-size: 12px;
   font-weight: 500;
-  padding: 0 8px;
+  padding: 0 9px;
   height: 32px;
   line-height: 32px;
   white-space: nowrap;
@@ -66,8 +69,21 @@ onBeforeUnmount(() => {
 }
 
 .i484-nav-chip.is-active {
-  background: currentColor;
-  color: var(--slide-bg, #141413);
   font-weight: 700;
+  background: rgba(128, 128, 128, 0.22);
+}
+
+.i484-nav-indicator {
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  bottom: 2px;
+  height: 2.5px;
+  border-radius: 999px;
+  background: currentColor;
+}
+
+.i484-nav-indicator.is-laser {
+  background: #ef4444;
 }
 </style>

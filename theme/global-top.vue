@@ -8,6 +8,48 @@ const pointerX = ref(-100)
 const pointerY = ref(-100)
 const pointerVisible = ref(false)
 
+const UI_JA_TITLES: Record<string, string> = {
+  'Enter fullscreen': '全画面表示',
+  'Exit fullscreen': '全画面を終了',
+  'Go to previous slide': '前のスライドへ',
+  'Go to next slide': '次のスライドへ',
+  'Show slide overview': 'スライド一覧 (O)',
+  'Hide slide overview': 'スライド一覧を閉じる',
+  'Toggle camera view': 'カメラ表示を切替',
+  'Record video': '録画を開始',
+  'Select recording device': '録画デバイスを選択',
+  'Show drawing toolbar': '手書き描画ツールを表示',
+  'Hide drawing toolbar': '手書き描画ツールを隠す',
+  'Presenter Mode': '発表者モード',
+  'Play Mode': 'スライド再生モード',
+  'Show editor': 'エディタを表示',
+  'Hide editor': 'エディタを隠す',
+  'Browser Exporter': 'PDF / 画像エクスポート',
+  'Download as PDF': 'PDF をダウンロード',
+  'Show info': 'スライド情報',
+  'Change sync settings': '同期設定',
+  'More Options': 'その他の設定',
+  'Toggle Presenter Layout': '発表者レイアウトを切替',
+  'Switch to dark mode': 'ダークモードに切替',
+  'Switch to light mode': 'ライトモードに切替',
+}
+
+let uiObserver: MutationObserver | null = null
+
+function localizeSlidevUi() {
+  const elements = document.querySelectorAll<HTMLElement>('[title], [aria-label]')
+  for (const el of elements) {
+    const title = el.getAttribute('title')
+    if (title && UI_JA_TITLES[title]) {
+      el.setAttribute('title', UI_JA_TITLES[title])
+    }
+    const aria = el.getAttribute('aria-label')
+    if (aria && UI_JA_TITLES[aria]) {
+      el.setAttribute('aria-label', UI_JA_TITLES[aria])
+    }
+  }
+}
+
 function isEditableTarget(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false
   const tag = target.tagName.toLowerCase()
@@ -63,6 +105,15 @@ onMounted(() => {
   window.addEventListener('i484:toggle-studio', toggleStudio)
   window.addEventListener('i484:toggle-laser', toggleLaser)
   broadcastState()
+
+  localizeSlidevUi()
+  uiObserver = new MutationObserver(() => localizeSlidevUi())
+  uiObserver.observe(document.body, {
+    subtree: true,
+    childList: true,
+    attributes: true,
+    attributeFilter: ['title', 'aria-label'],
+  })
 })
 
 onBeforeUnmount(() => {
@@ -71,6 +122,7 @@ onBeforeUnmount(() => {
   window.removeEventListener('pointerleave', handlePointerLeave)
   window.removeEventListener('i484:toggle-studio', toggleStudio)
   window.removeEventListener('i484:toggle-laser', toggleLaser)
+  uiObserver?.disconnect()
 })
 </script>
 
@@ -78,16 +130,13 @@ onBeforeUnmount(() => {
   <!-- Font & Japanese Typography Studio Drawer (toggled via Nav bar or F key) -->
   <FontStudio :open="studioOpen" @close="studioOpen = false" />
 
-  <!-- Laser Pointer Overlay (toggled via Nav bar or L key) -->
+  <!-- Clean Laser Pointer Overlay (no intrusive banner; state shown in nav bar) -->
   <div v-if="laserActive" class="i484-laser-layer" aria-hidden="true">
     <div
       v-if="pointerVisible"
       class="i484-laser-dot"
       :style="{ transform: `translate3d(${pointerX}px, ${pointerY}px, 0)` }"
     />
-    <div class="i484-laser-pill">
-      レーザー ON · L または Esc で解除
-    </div>
   </div>
 </template>
 
@@ -101,28 +150,15 @@ onBeforeUnmount(() => {
 
 .i484-laser-dot {
   position: fixed;
-  top: -9px;
-  left: -9px;
-  width: 18px;
-  height: 18px;
+  top: -7px;
+  left: -7px;
+  width: 14px;
+  height: 14px;
   border-radius: 999px;
   background: var(--slide-laser-color, #ef4444);
   box-shadow:
-    0 0 0 4px color-mix(in srgb, var(--slide-laser-color, #ef4444) 28%, transparent),
-    0 0 18px color-mix(in srgb, var(--slide-laser-color, #ef4444) 75%, transparent);
+    0 0 0 3px color-mix(in srgb, var(--slide-laser-color, #ef4444) 32%, transparent),
+    0 0 14px color-mix(in srgb, var(--slide-laser-color, #ef4444) 85%, transparent);
   will-change: transform;
-}
-
-.i484-laser-pill {
-  position: fixed;
-  left: 16px;
-  bottom: 56px;
-  padding: 5px 10px;
-  border-radius: 4px;
-  background: rgba(17, 17, 19, 0.84);
-  color: #ffffff;
-  font-family: "Hiragino Kaku Gothic ProN", ui-monospace, monospace;
-  font-size: 11px;
-  letter-spacing: 0.04em;
 }
 </style>
