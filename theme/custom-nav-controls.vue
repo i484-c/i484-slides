@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import FontStudio from './components/FontStudio.vue'
 
 const menuWrapper = ref<HTMLDivElement>()
@@ -24,37 +24,42 @@ function onGlobalToggleStudio() {
   studioOpen.value = !studioOpen.value
 }
 
-function onDocumentClick(event: MouseEvent) {
-  if (!studioOpen.value) return
-  const target = event.target as Node | null
-  if (menuWrapper.value && target && !menuWrapper.value.contains(target)) {
-    studioOpen.value = false
-  }
-}
-
 function onKeydown(event: KeyboardEvent) {
   if (event.key === 'Escape' && studioOpen.value) {
     studioOpen.value = false
   }
 }
 
+watch(studioOpen, (isOpen) => {
+  window.dispatchEvent(new CustomEvent('i484:studio-open', { detail: { open: isOpen } }))
+})
+
 onMounted(() => {
   window.addEventListener('i484:state', onStateSync)
   window.addEventListener('i484:toggle-studio', onGlobalToggleStudio)
-  document.addEventListener('mousedown', onDocumentClick)
   window.addEventListener('keydown', onKeydown)
 })
 
 onBeforeUnmount(() => {
   window.removeEventListener('i484:state', onStateSync)
   window.removeEventListener('i484:toggle-studio', onGlobalToggleStudio)
-  document.removeEventListener('mousedown', onDocumentClick)
   window.removeEventListener('keydown', onKeydown)
 })
 </script>
 
 <template>
   <div class="w-1px m-2 bg-current opacity-15" />
+
+  <!-- Backdrop blocks interaction with the slide behind while FontStudio is open -->
+  <Teleport to="body">
+    <div
+      v-if="studioOpen"
+      class="i484-studio-backdrop"
+      @click.stop="studioOpen = false"
+      @pointerdown.stop
+      @wheel.stop
+    />
+  </Teleport>
 
   <!-- Matches Slidev native MenuButton.vue popover placement (above bottom nav bar) -->
   <div ref="menuWrapper" class="flex items-center relative">
@@ -71,8 +76,10 @@ onBeforeUnmount(() => {
 
     <div
       v-if="studioOpen"
-      class="bg-main text-main shadow-xl absolute bottom-10 right-0 z-menu py-2"
+      class="bg-main text-main shadow-xl absolute bottom-10 right-0 z-menu py-2 i484-popover-shell"
       border="~ main rounded-md"
+      @click.stop
+      @pointerdown.stop
     >
       <FontStudio :open="studioOpen" />
     </div>
@@ -126,5 +133,17 @@ onBeforeUnmount(() => {
 
 .i484-nav-indicator.is-laser {
   background: #ef4444;
+}
+
+.i484-popover-shell {
+  cursor: default !important;
+}
+
+:global(.i484-studio-backdrop) {
+  position: fixed;
+  inset: 0;
+  z-index: 25;
+  background: transparent;
+  cursor: default !important;
 }
 </style>

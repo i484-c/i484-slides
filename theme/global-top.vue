@@ -3,6 +3,7 @@ import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { localizeSlidevUi } from './i18n/slidev-ja'
 
 const laserActive = ref(false)
+const studioOpen = ref(false)
 const pointerX = ref(-100)
 const pointerY = ref(-100)
 const pointerVisible = ref(false)
@@ -40,8 +41,16 @@ function handleKeydown(event: KeyboardEvent) {
   }
 }
 
+function onStudioOpen(event: Event) {
+  const detail = (event as CustomEvent<{ open: boolean }>).detail
+  studioOpen.value = Boolean(detail?.open)
+  if (studioOpen.value) {
+    pointerVisible.value = false
+  }
+}
+
 function handlePointerMove(event: PointerEvent) {
-  if (!laserActive.value) return
+  if (!laserActive.value || studioOpen.value) return
   pointerX.value = event.clientX
   pointerY.value = event.clientY
   pointerVisible.value = true
@@ -58,6 +67,7 @@ onMounted(() => {
   window.addEventListener('pointermove', handlePointerMove, { passive: true })
   window.addEventListener('pointerleave', handlePointerLeave)
   window.addEventListener('i484:toggle-laser', toggleLaser)
+  window.addEventListener('i484:studio-open', onStudioOpen)
   broadcastState()
 
   localizeSlidevUi()
@@ -75,13 +85,14 @@ onBeforeUnmount(() => {
   window.removeEventListener('pointermove', handlePointerMove)
   window.removeEventListener('pointerleave', handlePointerLeave)
   window.removeEventListener('i484:toggle-laser', toggleLaser)
+  window.removeEventListener('i484:studio-open', onStudioOpen)
   uiObserver?.disconnect()
 })
 </script>
 
 <template>
-  <!-- Clean Laser Pointer Overlay (state shown via nav bar indicator) -->
-  <div v-if="laserActive" class="i484-laser-layer" aria-hidden="true">
+  <!-- Clean Laser Pointer Overlay (paused automatically while FontStudio is open) -->
+  <div v-if="laserActive && !studioOpen" class="i484-laser-layer" aria-hidden="true">
     <div
       v-if="pointerVisible"
       class="i484-laser-dot"
