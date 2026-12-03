@@ -34,11 +34,36 @@ const UI_JA_TITLES: Record<string, string> = {
   'Switch to light mode': 'ライトモードに切替',
 }
 
+const UI_JA_TEXTS: Record<string, string> = {
+  'Invert': '色反転',
+  'Brightness': '明るさ',
+  'Contrast': 'コントラスト',
+  'Saturation': '彩度',
+  'Sepia': 'セピア',
+  'Hue Rotate': '色相回転',
+  'Cursor Style': 'カーソル表示',
+  'Cursor': '通常',
+  'Laser': 'レーザー',
+  'Slide Scale': '表示倍率',
+  'Fit': '画面に合わせる',
+  'Wake Lock': 'スリープ防止',
+  'Hide Idle Cursor': '待機時カーソル非表示',
+  'Sync Mode': '同期モード',
+  'Bidirectional Sync': '双方向同期',
+  'Receive Only': '受信のみ',
+  'Send Only': '送信のみ',
+  'Disable': '無効',
+  'Slides navigation syncing for': 'スライド操作の同期対象：',
+  'presenter': '発表者',
+  'viewer': '閲覧者',
+}
+
 let uiObserver: MutationObserver | null = null
 
 function localizeSlidevUi() {
   const elements = document.querySelectorAll<HTMLElement>('[title], [aria-label]')
   for (const el of elements) {
+    if (el.closest('.slidev-layout')) continue
     const title = el.getAttribute('title')
     if (title && UI_JA_TITLES[title]) {
       el.setAttribute('title', UI_JA_TITLES[title])
@@ -47,6 +72,23 @@ function localizeSlidevUi() {
     if (aria && UI_JA_TITLES[aria]) {
       el.setAttribute('aria-label', UI_JA_TITLES[aria])
     }
+  }
+
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
+  let current = walker.nextNode()
+  while (current) {
+    const parent = current.parentElement
+    if (parent && !parent.closest('.slidev-layout, .i484-studio-drawer, script, style')) {
+      const raw = current.nodeValue
+      if (raw) {
+        const trimmed = raw.trim()
+        const translated = UI_JA_TEXTS[trimmed]
+        if (translated) {
+          current.nodeValue = raw.replace(trimmed, translated)
+        }
+      }
+    }
+    current = walker.nextNode()
   }
 }
 
