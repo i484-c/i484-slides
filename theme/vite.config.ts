@@ -180,6 +180,8 @@ function i484FontStudioPlugin(): Plugin {
               `  --slide-weight-display: ${displayWeight};`,
               `  --slide-weight-sans: ${sansWeight};`,
               `  --slide-text-base: ${Math.round(22 * scale)}px;`,
+              `  --slide-text-sm: ${Math.round(17 * scale)}px;`,
+              `  --slide-text-xs: ${Math.round(14 * scale)}px;`,
               '}',
               '.slidev-layout {',
               '  font-weight: var(--slide-weight-sans);',
@@ -188,6 +190,7 @@ function i484FontStudioPlugin(): Plugin {
               '.slidev-layout h1, .slidev-layout h2, .slidev-layout h3, .slidev-layout h4 {',
               '  font-weight: var(--slide-weight-display) !important;',
               '}',
+              ...(scale !== 1 ? [`.slidev-layout p, .slidev-layout li, .slidev-layout td { zoom: ${scale}; }`] : []),
             ].join('\n')
 
             let nextCss = upsertBlock(currentCss, IMPORT_START, IMPORT_END, importLine, 'top')

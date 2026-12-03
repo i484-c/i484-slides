@@ -238,6 +238,10 @@ function applyLivePreview() {
     document.head.appendChild(styleEl)
   }
 
+  const zoomRule = textScale.value !== 1
+    ? `.slidev-layout p, .slidev-layout li, .slidev-layout td { zoom: ${textScale.value}; }`
+    : ''
+
   styleEl.textContent = `
     :root {
       --slide-font-display: ${displayFont.value} !important;
@@ -246,6 +250,8 @@ function applyLivePreview() {
       --slide-weight-display: ${displayWeight.value} !important;
       --slide-weight-sans: ${sansWeight.value} !important;
       --slide-text-base: ${Math.round(22 * textScale.value)}px !important;
+      --slide-text-sm: ${Math.round(17 * textScale.value)}px !important;
+      --slide-text-xs: ${Math.round(14 * textScale.value)}px !important;
     }
     .slidev-layout {
       font-weight: var(--slide-weight-sans) !important;
@@ -257,6 +263,7 @@ function applyLivePreview() {
     .slidev-layout h4 {
       font-weight: var(--slide-weight-display) !important;
     }
+    ${zoomRule}
   `
 }
 
