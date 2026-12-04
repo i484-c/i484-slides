@@ -93,7 +93,8 @@ async function main() {
   const outAbs = path.resolve(process.cwd(), args.out)
   await fs.mkdir(path.dirname(outAbs), { recursive: true })
 
-  const slidevBin = path.resolve(process.cwd(), 'node_modules/.bin/slidev')
+  const repoRoot = path.resolve(import.meta.dirname, '..')
+  const slidevBin = path.resolve(repoRoot, process.platform === 'win32' ? 'node_modules/.bin/slidev.cmd' : 'node_modules/.bin/slidev')
   const cliArgs = [
     'export',
     entryAbs,

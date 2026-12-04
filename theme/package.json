@@ -3,9 +3,17 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
+  "license": "MIT",
+  "description": "Design-agnostic 16:9 Slidev theme with Japanese typography studio, draggable settings, and print-stable PDF styles.",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ishibashi-c/i484-slides.git",
+    "directory": "theme"
+  },
   "keywords": [
     "slidev-theme",
-    "slidev"
+    "slidev",
+    "japanese-typography"
   ],
   "slidev": {
     "defaults": {

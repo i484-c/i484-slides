@@ -4,6 +4,7 @@ import { localizeSlidevUi } from './i18n/slidev-ja'
 
 const LASER_SIZE_STORAGE_KEY = 'i484-laser-size'
 const DEFAULT_LASER_SIZE = 10
+const IS_JA = typeof navigator === 'undefined' || /^ja\b/i.test(navigator.language || 'ja')
 
 let uiObserver: MutationObserver | null = null
 
@@ -41,16 +42,16 @@ function makeNativePopoverDraggable(menuEl: HTMLElement) {
 
   const handle = document.createElement('div')
   handle.className = 'i484-native-drag-handle'
-  handle.title = 'ドラッグして移動'
+  handle.title = IS_JA ? 'ドラッグして移動' : 'Drag to move'
 
   const label = document.createElement('span')
-  label.textContent = '⋮⋮ ドラッグで移動'
+  label.textContent = IS_JA ? '⋮⋮ ドラッグで移動' : '⋮⋮ Drag to move'
   handle.appendChild(label)
 
   const resetBtn = document.createElement('button')
   resetBtn.type = 'button'
   resetBtn.className = 'i484-native-drag-reset'
-  resetBtn.textContent = '位置を戻す'
+  resetBtn.textContent = IS_JA ? '位置を戻す' : 'Reset'
   resetBtn.style.display = 'none'
   handle.appendChild(resetBtn)
 
@@ -138,7 +139,7 @@ function injectLaserSizeControl(menuEl: HTMLElement) {
 
   const labelWrap = document.createElement('span')
   labelWrap.className = 'i484-laser-size-label'
-  labelWrap.textContent = 'レーザーサイズ'
+  labelWrap.textContent = IS_JA ? 'レーザーサイズ' : 'Laser Size'
 
   const rightWrap = document.createElement('div')
   rightWrap.className = 'i484-laser-size-controls'
@@ -182,7 +183,7 @@ function injectLaserSizeControl(menuEl: HTMLElement) {
 }
 
 function enhanceSlidevUi() {
-  localizeSlidevUi()
+  if (IS_JA) localizeSlidevUi()
   const nativeMenus = document.querySelectorAll<HTMLElement>('.z-menu:not(.i484-popover-shell)')
   for (const menuEl of nativeMenus) {
     makeNativePopoverDraggable(menuEl)

@@ -7,7 +7,7 @@ Slidev をベースに、**プレゼン用途（ブラウザならではの動�
 - **固定 16:9 フレーム（1280×720）**: `theme/` は余白・セーフエリア・レイアウト構造・モーション語彙・印刷用 CSS のみを規定し、特定の配色や書体を固定しません。
 - **CSS 変数トークン契約**: 配色・書体・角丸・トーンは各デッキのフロントマター（`fonts:`）と `style.css`（`--slide-*` 変数）で制作時に決定・注入します。
 - **ハブ型運用**: 個別制作デッキは `decks/<slug>/` に配置します（`.gitignore` 対象）。公開見本は `template/presentation/` と `template/handout/` に置きます。
-- **生成後の発表・編集機能**: Slidev 標準の Presenter Mode / Overview / Drawing / 内蔵 Editor / `v-drag` に加え、`theme/global-top.vue` で Laser ポインター（`L` キー）を提供します。
+- **生成後の発表・編集機能**: Slidev 標準の Presenter Mode / Overview / Drawing / 内蔵 Editor / `v-drag` / 標準レーザーポインター（サイズ調整対応）に加え、`F` キーの日本語フォント・組版パネルと設定パネルのドラッグ移動を提供します。
 
 ## ディレクトリ構成
 

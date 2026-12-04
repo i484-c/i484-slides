@@ -207,9 +207,10 @@ async function main() {
     if (!baseUrl) {
       const port = args.port || (await getFreePort())
       baseUrl = `http://127.0.0.1:${port}`
-      const slidevBin = path.resolve(process.cwd(), 'node_modules/.bin/slidev')
+      const repoRoot = path.resolve(import.meta.dirname, '..')
+      const slidevBin = path.resolve(repoRoot, process.platform === 'win32' ? 'node_modules/.bin/slidev.cmd' : 'node_modules/.bin/slidev')
       serverProc = spawn(slidevBin, [entryAbs, '--port', String(port)], {
-        cwd: process.cwd(),
+        cwd: repoRoot,
         stdio: ['ignore', 'pipe', 'pipe'],
         env: { ...process.env, CI: '1' },
       })

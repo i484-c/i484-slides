@@ -138,7 +138,7 @@ layout: two-cols
 ratio: 1-1
 kicker: 05 / PRESENTER & QUICK EDIT
 title: 生成後の発表・微調整もブラウザで完結
-subtitle: Slidev 標準機能＋Laser ポインター
+subtitle: Slidev 標準機能＋日本語フォント・組版パネル
 transition: slide-left
 ---
 
@@ -147,18 +147,18 @@ transition: slide-left
 - **Presenter Mode**：次スライド・スピーカーノート・タイマー同期
 - **Overview (`O`)**：全スライドを一覧俯瞰して即ジャンプ
 - **Drawing**：手書きペン・マーカー注釈をスライドへ記録
-- **Laser (`L`)**：赤い追従ドットで聴衆の視線を誘導（PDF時は自動非表示）
+- **標準レーザー**：設定パネルからポインターサイズを変更可能
 
 ::right::
 
-### ちょっとした編集も `slides.md` に直結
+### ちょっとした編集もソースへ直結
 
-- **内蔵 Editor パネル**：ブラウザ横で文言・フロントマターを修正し即保存
-- **`v-drag` 位置微調整**：注釈や図をダブルクリックで移動・拡縮し座標を書き戻し
-- **そのまま PDF 書き出し**：編集結果がソースに残るため、AI 修正とも矛盾しない
+- **フォント・組版パネル (`F`)**：Web / OS / ローカル書体・太さ・倍率を即時切替し `style.css` へ保存
+- **パネルのドラッグ移動**：設定・フォントパネルを動かしてスライドを確認可能
+- **内蔵 Editor & `v-drag`**：文言や座標の微調整をそのままソースへ反映
 
 <Callout title="ショートカット" tone="neutral" class="mt-5">
-  <code>L</code> レーザー切替 / <code>O</code> 全体一覧 / <code>E</code> エディタ（ナビバーからも起動可）
+  <code>F</code> フォント・組版 / <code>O</code> 全体一覧 / <code>E</code> エディタ（下部バーからも起動可）
 </Callout>
 
 ---

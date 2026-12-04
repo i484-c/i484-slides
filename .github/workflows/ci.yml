@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build-and-qa:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright Chromium
+        run: npx playwright-chromium install --with-deps chromium
+
+      - name: Build presentation and handout templates
+        run: |
+          npm run build:pres
+          npm run build:handout
+
+      - name: Run Playwright overflow QA
+        run: |
+          npm run qa:pres
+          npm run qa:handout

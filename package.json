@@ -3,7 +3,22 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
+  "license": "MIT",
   "description": "Slidev-based HTML slide foundation and Agent Skill for presentation motion and print-stable PDF handouts.",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ishibashi-c/i484-slides.git"
+  },
+  "homepage": "https://github.com/ishibashi-c/i484-slides#readme",
+  "keywords": [
+    "slidev",
+    "slidev-theme",
+    "slides",
+    "presentation",
+    "pdf",
+    "japanese-typography",
+    "agent-skill"
+  ],
   "scripts": {
     "dev:pres": "slidev template/presentation/slides.md --open",
     "dev:handout": "slidev template/handout/slides.md --open",
