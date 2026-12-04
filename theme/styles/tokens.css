@@ -61,6 +61,13 @@
   /* Presenter Laser */
   --slide-laser-color: #ef4444;
 
+  /* Optional SVG Art Palette Hooks (loose-coupled for external SVG art such as i484-svg-art) */
+  --slide-art-1: #e99db4;
+  --slide-art-2: #da684e;
+  --slide-art-3: #e2ae55;
+  --slide-art-4: #8eaab9;
+  --slide-art-5: #46877b;
+
   /* Invert Surface Tokens (for contrast break slides inside light decks) */
   --slide-invert-bg: #141413;
   --slide-invert-surface: #1e1e1c;
@@ -107,4 +114,15 @@ html.dark {
   --slide-border-strong: var(--slide-invert-border-strong);
   background-color: var(--slide-bg);
   color: var(--slide-fg);
+}
+
+/* Optional bridge mapping for theme-reactive inline SVG art (e.g. i484-svg-art) */
+.i484-art-slot {
+  --art-bg: var(--slide-bg);
+  --art-light: var(--slide-surface);
+  --art-1: var(--slide-art-1);
+  --art-2: var(--slide-art-2);
+  --art-3: var(--slide-art-3);
+  --art-4: var(--slide-art-4);
+  --art-5: var(--slide-art-5);
 }

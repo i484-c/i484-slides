@@ -28,8 +28,17 @@
   /* Geometry */
   --slide-radius: 6px;
   --slide-radius-sm: 3px;
+
+  /* Optional SVG Art Palette (loose-coupled hook for i484-svg-art etc.) */
+  --slide-art-1: #e99db4;
+  --slide-art-2: #da684e;
+  --slide-art-3: #e2ae55;
+  --slide-art-4: #8eaab9;
+  --slide-art-5: #46877b;
 }
 ```
+
+> インライン `<svg>` アートをスライドの配色トークンに追従させたい場合は、ラッパー要素に `.i484-art-slot` クラスを付与すると `--art-bg` / `--art-light` / `--art-1`〜`--art-5` が自動的に `--slide-*` へマッピングされます。
 
 > ダーク基調のデッキでは `slides.md` のヘッドマターに `colorSchema: dark` を指定し、`style.css` では `:root, html.dark { ... }` として定義すると開発時・PDF 出力時ともに安定します。
 
