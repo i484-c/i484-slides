@@ -26,7 +26,7 @@ A [Slidev](https://sli.dev/)-based HTML slide foundation and Agent Skill reposit
 ## Setup
 
 ```bash
-git clone https://github.com/ishibashi-c/i484-slides.git
+git clone https://github.com/i484-c/i484-slides.git
 cd i484-slides
 npm install
 npx playwright-chromium install chromium

@@ -7,7 +7,7 @@
   "description": "Design-agnostic 16:9 Slidev theme with Japanese typography studio, draggable settings, and print-stable PDF styles.",
   "repository": {
     "type": "git",
-    "url": "https://github.com/ishibashi-c/i484-slides.git",
+    "url": "https://github.com/i484-c/i484-slides.git",
     "directory": "theme"
   },
   "keywords": [
