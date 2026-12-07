@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-24 -24 1328 802" width="1328" height="802">
+  <g id="plate-art-5">
+    <path d="M 965,284 L 1135,308 L 1280,302 L 1280,420 L 942,418 Z"
+          fill="#404040" opacity="0.34" />
+    <path d="M 0,308 L 145,286 L 254,322 L 204,418 L 0,418 Z"
+          fill="#404040" opacity="0.3" />
+    <polygon points="88,422 138,408 188,422" fill="#404040" opacity="0.65" />
+    <polygon points="1006,428 1038,418 1070,428" fill="#404040" opacity="0.65" />
+    <polygon points="1110,432 1140,422 1170,432" fill="#404040" opacity="0.65" />
+    <path d="M 458,342 h 18 v 6 h -18 Z M 552,342 h 18 v 6 h -18 Z M 704,342 h 18 v 6 h -18 Z M 798,342 h 18 v 6 h -18 Z"
+            fill="#404040" />
+    <path d="M 460,550 h 14 v 12 h -14 Z M 554,550 h 14 v 12 h -14 Z M 706,550 h 14 v 12 h -14 Z M 800,550 h 14 v 12 h -14 Z"
+            fill="#404040" opacity="0.6" />
+    <path d="M 340,210 Q 638,262 936,210 L 926,225 Q 638,276 350,225 Z"
+            fill="#000000" />
+    <path d="M 348,220 Q 638,270 928,220 L 924,227 Q 638,278 352,227 Z"
+            fill="#404040" />
+    <polygon points="408,308 420,308 420,330 412,330" fill="#404040" />
+    <polygon points="856,308 868,308 864,330 856,330" fill="#404040" />
+    <polygon points="484,306 502,306 502,312 484,310" fill="#404040" />
+    <polygon points="530,306 548,306 548,310 530,312" fill="#404040" />
+    <polygon points="728,306 746,306 746,312 728,310" fill="#404040" />
+    <polygon points="774,306 792,306 792,310 774,312" fill="#404040" />
+    <rect x="616" y="274" width="44" height="78" fill="#404040" />
+    <rect x="652" y="274" width="8" height="78" fill="#000000" opacity="0.7" />
+    <rect x="498" y="264" width="36" height="10" fill="#404040" />
+    <rect x="742" y="264" width="36" height="10" fill="#404040" />
+    <rect x="492" y="548" width="44" height="14" fill="#404040" opacity="0.62" />
+    <polygon points="484,404 494,394 534,394 544,404" fill="#000000" />
+    <rect x="484" y="404" width="60" height="4" fill="#404040" />
+    <rect x="738" y="548" width="44" height="14" fill="#404040" opacity="0.62" />
+    <polygon points="730,404 740,394 780,394 790,404" fill="#000000" />
+    <rect x="730" y="404" width="60" height="4" fill="#404040" />
+  </g>
+  <g id="crop-marks" fill="none" stroke="#000000" stroke-width="0.5">
+    <!-- Top-left -->
+    <line x1="-20" y1="0" x2="-4" y2="0" />
+    <line x1="0" y1="-20" x2="0" y2="-4" />
+    <!-- Top-right -->
+    <line x1="1284" y1="0" x2="1300" y2="0" />
+    <line x1="1280" y1="-20" x2="1280" y2="-4" />
+    <!-- Bottom-left -->
+    <line x1="-20" y1="754" x2="-4" y2="754" />
+    <line x1="0" y1="758" x2="0" y2="774" />
+    <!-- Bottom-right -->
+    <line x1="1284" y1="754" x2="1300" y2="754" />
+    <line x1="1280" y1="758" x2="1280" y2="774" />
+    <!-- Registration crosses -->
+    <circle cx="640" cy="-12" r="4" /><line x1="634" y1="-12" x2="646" y2="-12" /><line x1="640" y1="-18" x2="640" y2="-6" />
+    <circle cx="640" cy="766" r="4" /><line x1="634" y1="766" x2="646" y2="766" /><line x1="640" y1="760" x2="640" y2="772" />
+  </g>
+</svg>

@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-24 -24 1328 802" width="1328" height="802">
+  <g id="plate-art-light">
+    <polygon points="265,206 320,232 288,266 246,246" fill="#000000" opacity="0.24" />
+    <polygon points="818,216 898,242 868,274 796,256" fill="#000000" opacity="0.24" />
+    <rect x="0" y="264" width="1280" height="68" fill="#000000" opacity="0.2" />
+    <rect x="96" y="422" width="84" height="38" fill="#404040" />
+    <rect x="144" y="422" width="36" height="38" fill="#000000" />
+    <rect x="1012" y="428" width="52" height="32" fill="#404040" />
+    <rect x="1040" y="428" width="24" height="32" fill="#000000" />
+    <rect x="1116" y="432" width="48" height="28" fill="#404040" />
+    <rect x="1142" y="432" width="22" height="28" fill="#000000" />
+    <rect x="0" y="458" width="1280" height="4" fill="#404040" />
+    <rect x="80" y="514" width="320" height="2" fill="#000000" opacity="0.25" />
+    <rect x="860" y="528" width="310" height="2" fill="#000000" opacity="0.24" />
+    <rect x="840" y="618" width="280" height="2" fill="#000000" opacity="0.22" />
+    <rect x="820" y="716" width="360" height="3" fill="#000000" opacity="0.18" />
+    <rect x="486" y="560" width="56" height="3" fill="#000000" opacity="0.5" />
+    <rect x="732" y="560" width="56" height="3" fill="#000000" opacity="0.5" />
+  </g>
+  <g id="crop-marks" fill="none" stroke="#000000" stroke-width="0.5">
+    <!-- Top-left -->
+    <line x1="-20" y1="0" x2="-4" y2="0" />
+    <line x1="0" y1="-20" x2="0" y2="-4" />
+    <!-- Top-right -->
+    <line x1="1284" y1="0" x2="1300" y2="0" />
+    <line x1="1280" y1="-20" x2="1280" y2="-4" />
+    <!-- Bottom-left -->
+    <line x1="-20" y1="754" x2="-4" y2="754" />
+    <line x1="0" y1="758" x2="0" y2="774" />
+    <!-- Bottom-right -->
+    <line x1="1284" y1="754" x2="1300" y2="754" />
+    <line x1="1280" y1="758" x2="1280" y2="774" />
+    <!-- Registration crosses -->
+    <circle cx="640" cy="-12" r="4" /><line x1="634" y1="-12" x2="646" y2="-12" /><line x1="640" y1="-18" x2="640" y2="-6" />
+    <circle cx="640" cy="766" r="4" /><line x1="634" y1="766" x2="646" y2="766" /><line x1="640" y1="760" x2="640" y2="772" />
+  </g>
+</svg>

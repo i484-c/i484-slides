@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "mode": "riso",
+  "source": "02-miyajima-torii.svg",
+  "plates": [
+    {
+      "token": "--art-4",
+      "file": "plate-art-4.svg",
+      "elementCount": 13,
+      "shadeElementCount": 7
+    },
+    {
+      "token": "--art-light",
+      "file": "plate-art-light.svg",
+      "elementCount": 16,
+      "shadeElementCount": 4
+    },
+    {
+      "token": "--art-5",
+      "file": "plate-art-5.svg",
+      "elementCount": 25,
+      "shadeElementCount": 21
+    },
+    {
+      "token": "--art-2",
+      "file": "plate-art-2.svg",
+      "elementCount": 28,
+      "shadeElementCount": 16
+    },
+    {
+      "token": "--art-3",
+      "file": "plate-art-3.svg",
+      "elementCount": 2,
+      "shadeElementCount": 0
+    }
+  ]
+}

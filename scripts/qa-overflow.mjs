@@ -66,18 +66,29 @@ function getFreePort() {
   })
 }
 
-async function waitForServer(url, timeoutMs = 45000) {
+async function waitForServer(urls, { timeoutMs = 60000, getExitInfo, getLogs } = {}) {
+  const candidates = Array.isArray(urls) ? urls : [urls]
   const start = Date.now()
   while (Date.now() - start < timeoutMs) {
-    try {
-      const res = await fetch(url)
-      if (res.ok) return
-    } catch {
-      // Server not ready yet
+    const exitInfo = getExitInfo?.()
+    if (exitInfo) {
+      const logs = getLogs?.() || ''
+      throw new Error(`Slidev dev server exited early (${exitInfo})${logs ? `\n${logs}` : ''}`)
+    }
+    for (const candidate of candidates) {
+      try {
+        const res = await fetch(candidate)
+        if (res.ok) return candidate
+      } catch {
+        // Server not ready yet on this candidate
+      }
     }
     await new Promise((r) => setTimeout(r, 400))
   }
-  throw new Error(`Timed out waiting for Slidev dev server at ${url}`)
+  const logs = getLogs?.() || ''
+  throw new Error(
+    `Timed out waiting for Slidev dev server at ${candidates.join(', ')}${logs ? `\n${logs}` : ''}`
+  )
 }
 
 async function detectSlideCount(page, baseUrl) {
@@ -284,7 +295,12 @@ async function main() {
   try {
     if (!baseUrl) {
       const port = args.port || (await getFreePort())
-      baseUrl = `http://127.0.0.1:${port}`
+      const candidates = [
+        `http://localhost:${port}`,
+        `http://127.0.0.1:${port}`,
+        `http://[::1]:${port}`,
+      ]
+      baseUrl = candidates[0]
       const repoRoot = path.resolve(import.meta.dirname, '..')
       const slidevBin = path.resolve(repoRoot, process.platform === 'win32' ? 'node_modules/.bin/slidev.cmd' : 'node_modules/.bin/slidev')
       serverProc = spawn(slidevBin, [entryAbs, '--port', String(port)], {
@@ -293,18 +309,29 @@ async function main() {
         env: { ...process.env, CI: '1' },
       })
 
+      let stdoutBuf = ''
       let stderrBuf = ''
+      let exitInfo = null
+      serverProc.stdout.on('data', (chunk) => {
+        stdoutBuf += chunk.toString()
+      })
       serverProc.stderr.on('data', (chunk) => {
         stderrBuf += chunk.toString()
       })
-      serverProc.on('exit', (code) => {
-        if (!stopping && code && code !== 0) {
-          console.error(`[qa-overflow] Slidev server exited early (${code}):\n${stderrBuf}`)
+      serverProc.on('exit', (code, signal) => {
+        if (!stopping) {
+          exitInfo = signal ? `signal ${signal}` : `code ${code}`
+          if (code && code !== 0) {
+            console.error(`[qa-overflow] Slidev server exited early (${exitInfo}):\n${stderrBuf}`)
+          }
         }
       })
 
       console.log(`[qa-overflow] Starting Slidev for ${args.entry} on ${baseUrl}...`)
-      await waitForServer(baseUrl)
+      baseUrl = await waitForServer(candidates, {
+        getExitInfo: () => exitInfo,
+        getLogs: () => [stdoutBuf.trim(), stderrBuf.trim()].filter(Boolean).join('\n--- stderr ---\n').slice(-2000),
+      })
     }
 
     const browser = await chromium.launch({ headless: true })
