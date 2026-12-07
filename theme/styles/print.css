@@ -50,4 +50,16 @@
     stroke-dashoffset: 0 !important;
     opacity: 1 !important;
   }
+
+  /* Flatten i484-svg-art slots for crisp print / PDF handouts */
+  .i484-art-slot .art-grain {
+    display: none !important;
+  }
+
+  .i484-art-slot [data-group],
+  .i484-art-slot [data-depth] {
+    opacity: 1 !important;
+    filter: none !important;
+    transform: none !important;
+  }
 }

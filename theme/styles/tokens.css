@@ -67,6 +67,7 @@
   --slide-art-3: #e2ae55;
   --slide-art-4: #8eaab9;
   --slide-art-5: #46877b;
+  --slide-art-shade-ink: #000000;
 
   /* Invert Surface Tokens (for contrast break slides inside light decks) */
   --slide-invert-bg: #141413;
@@ -93,6 +94,14 @@ html.dark {
   --slide-code-fg: #f4f4f5;
   --slide-mark: color-mix(in srgb, var(--slide-accent) 34%, transparent);
 
+  /* Dark-optimized SVG Art Palette Hooks (|ΔL| >= 0.14 vs #111113, --slide-art-5 darkest anchor) */
+  --slide-art-1: #e59ab2;
+  --slide-art-2: #e37b63;
+  --slide-art-3: #ecc168;
+  --slide-art-4: #7a9bb5;
+  --slide-art-5: #000000;
+  --slide-art-shade-ink: #000000;
+
   /* Invert Surface Tokens (for light contrast break slides inside dark decks) */
   --slide-invert-bg: #f5f5f3;
   --slide-invert-surface: #ffffff;
@@ -112,8 +121,23 @@ html.dark {
   --slide-fg-muted: var(--slide-invert-fg-muted);
   --slide-border: var(--slide-invert-border);
   --slide-border-strong: var(--slide-invert-border-strong);
+  --slide-art-1: #e59ab2;
+  --slide-art-2: #e37b63;
+  --slide-art-3: #ecc168;
+  --slide-art-4: #7a9bb5;
+  --slide-art-5: #000000;
+  --slide-art-shade-ink: #000000;
   background-color: var(--slide-bg);
   color: var(--slide-fg);
+}
+
+html.dark .i484-tone-invert {
+  --slide-art-1: #e99db4;
+  --slide-art-2: #da684e;
+  --slide-art-3: #e2ae55;
+  --slide-art-4: #8eaab9;
+  --slide-art-5: #46877b;
+  --slide-art-shade-ink: #000000;
 }
 
 /* Optional bridge mapping for theme-reactive inline SVG art (e.g. i484-svg-art) */
@@ -125,4 +149,29 @@ html.dark {
   --art-3: var(--slide-art-3);
   --art-4: var(--slide-art-4);
   --art-5: var(--slide-art-5);
+  --art-shade-ink: var(--slide-art-shade-ink);
+}
+
+@supports (color: oklch(from red l c h)) {
+  .i484-art-slot.is-auto-palette {
+    --art-seed: var(--slide-accent);
+    --art-light: oklch(from var(--art-seed) 0.975 0.01 h);
+    --art-1: oklch(from var(--art-seed) 0.75 calc(clamp(0.06, c, 0.17) * 0.72) calc(h + 32));
+    --art-2: oklch(from var(--art-seed) 0.61 clamp(0.06, c, 0.17) h);
+    --art-3: oklch(from var(--art-seed) 0.79 calc(clamp(0.06, c, 0.17) * 0.85) calc(h - 55));
+    --art-4: oklch(from var(--art-seed) 0.68 calc(clamp(0.06, c, 0.17) * 0.45) calc(h + 155));
+    --art-5: oklch(from var(--art-seed) 0.44 calc(clamp(0.06, c, 0.17) * 0.55) calc(h + 175));
+    --art-shade-ink: oklch(from var(--art-seed) 0.10 0.03 calc(h + 180));
+  }
+
+  html.dark .i484-art-slot.is-auto-palette,
+  .i484-tone-invert .i484-art-slot.is-auto-palette {
+    --art-light: oklch(from var(--art-seed) 0.92 0.015 h);
+    --art-1: oklch(from var(--art-seed) 0.70 calc(clamp(0.06, c, 0.17) * 0.78) calc(h + 32));
+    --art-2: oklch(from var(--art-seed) 0.72 clamp(0.06, c, 0.17) h);
+    --art-3: oklch(from var(--art-seed) 0.81 calc(clamp(0.06, c, 0.17) * 0.88) calc(h - 55));
+    --art-4: oklch(from var(--art-seed) 0.56 calc(clamp(0.06, c, 0.17) * 0.50) calc(h + 155));
+    --art-5: oklch(from var(--art-seed) 0.10 calc(clamp(0.06, c, 0.17) * 0.45) calc(h + 175));
+    --art-shade-ink: oklch(from var(--art-seed) 0.06 0.025 calc(h + 180));
+  }
 }

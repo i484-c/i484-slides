@@ -182,3 +182,45 @@ subtitle: 動くプレゼンと崩れないPDFを1つの基盤で
 
 ::summary::
 「意味のある動き」と「揺るがない紙面設計」を、Markdown と Slidev の上に一貫して構築できます。
+
+---
+layout: split-bleed
+ratio: 5-7
+bleedSide: right
+bleedTone: subtle
+transition: view-transition
+---
+
+<script setup>
+const demoArtSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" role="img" aria-label="Theme-reactive editorial geometric landscape"><defs><style>@supports (color: color-mix(in oklch, red, black)) { .demo-root { --_art-1-shade: color-mix(in oklch, var(--art-1, #E99DB4), var(--art-shade-ink, #000000) 15%); --_art-2-shade: color-mix(in oklch, var(--art-2, #DA684E), var(--art-shade-ink, #000000) 17%); --_art-4-shade: color-mix(in oklch, var(--art-4, #8EAAB9), var(--art-shade-ink, #000000) 18%); --_art-5-shade: color-mix(in oklch, var(--art-5, #46877B), var(--art-shade-ink, #000000) 20%); } } .art-grain { opacity: 0.04; pointer-events: none; } @media print { .art-grain { display: none; } }</style></defs><g class="demo-root"><g data-depth="0"><rect width="1280" height="720" fill="var(--art-bg, #F2ECE6)" /></g><g data-depth="1" data-group="horizon"><polygon points="0,460 320,320 680,410 1020,290 1280,380 1280,540 0,540" fill="var(--art-4, #8EAAB9)" /></g><g data-depth="3" data-group="tower"><rect x="520" y="210" width="120" height="330" fill="var(--art-2-shade, var(--_art-2-shade, #AA4F3B))" /><rect x="520" y="210" width="68" height="330" fill="var(--art-2, #DA684E)" /></g><g data-depth="4" data-group="ground"><rect x="0" y="540" width="1280" height="180" fill="var(--art-5, #46877B)" /></g><rect class="art-grain" width="1280" height="720" fill="transparent" /></g></svg>`
+</script>
+
+<span class="i484-kicker">07 / ART SLOT</span>
+
+## 純 SVG アートがテーマと進行に連動
+
+- `<ArtSlot>` は Light DOM 展開で親の `--slide-art-*` 変数に追従
+- `focus-steps` でクリックごとに構造グループを強調
+- `transition-name="deck-hero"` で次スライドへ滑らかにモーフィング
+
+::right::
+
+<ArtSlot :svg="demoArtSvg" transition-name="deck-hero" :focus-steps="['*', 'tower', 'horizon', '*']" bleed />
+
+---
+layout: section
+tone: invert
+number: "08"
+kicker: INVERT / VIEW TRANSITION
+subtitle: 反転トーンでも --art-1..5 と影インキが自動で高コントラストへ切り替わります
+---
+
+<script setup>
+const invertArtSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" role="img" aria-label="Theme-reactive editorial geometric landscape"><defs><style>@supports (color: color-mix(in oklch, red, black)) { .demo-root { --_art-1-shade: color-mix(in oklch, var(--art-1, #E99DB4), var(--art-shade-ink, #000000) 15%); --_art-2-shade: color-mix(in oklch, var(--art-2, #DA684E), var(--art-shade-ink, #000000) 17%); --_art-4-shade: color-mix(in oklch, var(--art-4, #8EAAB9), var(--art-shade-ink, #000000) 18%); --_art-5-shade: color-mix(in oklch, var(--art-5, #46877B), var(--art-shade-ink, #000000) 20%); } } .art-grain { opacity: 0.04; pointer-events: none; } @media print { .art-grain { display: none; } }</style></defs><g class="demo-root"><g data-depth="0"><rect width="1280" height="720" fill="var(--art-bg, #F2ECE6)" /></g><g data-depth="1" data-group="horizon"><polygon points="0,460 320,320 680,410 1020,290 1280,380 1280,540 0,540" fill="var(--art-4, #8EAAB9)" /></g><g data-depth="3" data-group="tower"><rect x="520" y="210" width="120" height="330" fill="var(--art-2-shade, var(--_art-2-shade, #AA4F3B))" /><rect x="520" y="210" width="68" height="330" fill="var(--art-2, #DA684E)" /></g><g data-depth="4" data-group="ground"><rect x="0" y="540" width="1280" height="180" fill="var(--art-5, #46877B)" /></g><rect class="art-grain" width="1280" height="720" fill="transparent" /></g></svg>`
+</script>
+
+# 反転トーンでも埋もれない自動配色
+
+<div style="width: 480px; height: 180px; margin-top: 24px; border-radius: 10px; overflow: hidden;">
+  <ArtSlot :svg="invertArtSvg" transition-name="deck-hero" />
+</div>

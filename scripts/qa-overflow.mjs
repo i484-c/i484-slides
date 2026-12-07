@@ -193,6 +193,84 @@ async function inspectCurrentSlide(page, tolerance) {
   }, tolerance)
 }
 
+async function inspectArtSlots(page) {
+  // 1. Contrast check on screen mode
+  const screenCheck = await page.evaluate(() => {
+    const slots = Array.from(document.querySelectorAll('.slidev-layout .i484-art-slot')).filter((el) => {
+      const r = el.getBoundingClientRect()
+      const s = window.getComputedStyle(el)
+      return r.width > 10 && r.height > 10 && s.display !== 'none' && el.querySelector('svg')
+    })
+    if (slots.length === 0) return null
+
+    const resolveRgb = (cssVal) => {
+      const c = document.createElement('canvas')
+      c.width = c.height = 1
+      const ctx = c.getContext('2d')
+      ctx.fillStyle = cssVal
+      ctx.fillRect(0, 0, 1, 1)
+      return [...ctx.getImageData(0, 0, 1, 1).data.slice(0, 3)]
+    }
+    const srgbToLin = (v) => { const c = v / 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4 }
+    const rgbToL = ([r, g, b]) => {
+      const rl = srgbToLin(r), gl = srgbToLin(g), bl = srgbToLin(b)
+      const l = Math.cbrt(0.4122214708 * rl + 0.5363325363 * gl + 0.0514459929 * bl)
+      const m = Math.cbrt(0.2119034982 * rl + 0.6806995451 * gl + 0.1073969566 * bl)
+      const s = Math.cbrt(0.0883024619 * rl + 0.2817188376 * gl + 0.6299787005 * bl)
+      return 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s
+    }
+
+    const issues = []
+    const slotsSummary = []
+    for (const slot of slots) {
+      const cs = window.getComputedStyle(slot)
+      const bgVal = cs.getPropertyValue('--art-bg').trim() || cs.backgroundColor || '#ffffff'
+      const bgL = rgbToL(resolveRgb(bgVal))
+      const deltas = {}
+      for (const tok of ['--art-1', '--art-2', '--art-3', '--art-4', '--art-5']) {
+        const val = cs.getPropertyValue(tok).trim()
+        if (!val) continue
+        const dL = Math.abs(rgbToL(resolveRgb(val)) - bgL)
+        deltas[tok] = Number(dL.toFixed(3))
+        if (dL < 0.1) {
+          issues.push(`ArtSlot contrast ${tok} vs --art-bg ΔL=${dL.toFixed(3)} < 0.10`)
+        }
+      }
+      slotsSummary.push({ bgL: Number(bgL.toFixed(3)), deltas })
+    }
+    return { slotCount: slots.length, issues, slots: slotsSummary }
+  })
+  if (!screenCheck) return null
+
+  // 2. Print media flattening verification
+  await page.emulateMedia({ media: 'print' })
+  const printIssues = await page.evaluate(() => {
+    const errs = []
+    const slots = Array.from(document.querySelectorAll('.slidev-layout .i484-art-slot')).filter((el) => el.querySelector('svg'))
+    for (const slot of slots) {
+      for (const g of slot.querySelectorAll('.art-grain')) {
+        if (window.getComputedStyle(g).display !== 'none') {
+          errs.push('ArtSlot .art-grain is not display:none under @media print')
+        }
+      }
+      for (const layer of slot.querySelectorAll('[data-group], [data-depth]')) {
+        if (window.getComputedStyle(layer).opacity !== '1') {
+          errs.push('ArtSlot [data-group]/[data-depth] opacity is not flattened to 1 under @media print')
+        }
+      }
+    }
+    return errs
+  })
+  await page.emulateMedia({ media: 'screen' })
+
+  return {
+    slotCount: screenCheck.slotCount,
+    slots: screenCheck.slots,
+    printFlattenedOk: printIssues.length === 0,
+    issues: [...screenCheck.issues, ...printIssues],
+  }
+}
+
 async function main() {
   const args = parseArgs(process.argv.slice(2))
   const entryAbs = path.resolve(process.cwd(), args.entry)
@@ -254,6 +332,11 @@ async function main() {
       await page.waitForTimeout(args.waitMs)
 
       const inspection = await inspectCurrentSlide(page, args.tolerance)
+      const artChecks = await inspectArtSlots(page)
+      if (artChecks && artChecks.issues.length > 0) {
+        inspection.ok = false
+        inspection.issues.push(...artChecks.issues)
+      }
       const shotName = `slide-${String(slideNo).padStart(2, '0')}.png`
       const shotPath = path.join(outAbs, shotName)
       await page.screenshot({ path: shotPath, fullPage: false })
@@ -262,6 +345,7 @@ async function main() {
         slide: slideNo,
         screenshot: shotName,
         ...inspection,
+        ...(artChecks ? { artChecks } : {}),
       })
 
       if (!inspection.ok) {

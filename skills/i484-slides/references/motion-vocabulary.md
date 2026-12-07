@@ -19,7 +19,7 @@
   ```
   ````
   ````
-- **View Transitions**：連続する 2 枚のスライドで同じ `view-transition-name` を付与し、`transition: view-transition` を指定。表紙から本論への自然な接続に使う。
+- **View Transitions**：連続する 2 枚のスライドで同じ `view-transition-name` を付与し、`transition: view-transition` を指定。表紙から本論への自然な接続に使う。`<ArtSlot transition-name="deck-hero" />` を `cover` → `split-bleed` → `section`（`tone="invert"`）で共有すると、純 SVG アートが構図と配色を変えながら連続モーフィングする。
 - **`v-mark` 強調**：`<span v-mark.underline.sky>要点</span>` のように、語句の意味的な強調に限定して使う（1 スライド 1〜2 箇所まで）。
 
 ### 2. 空間カメラ・俯瞰演出（全体と部分を行き来する）

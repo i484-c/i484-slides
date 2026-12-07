@@ -27,6 +27,7 @@
 ## 組み込み補助コンポーネント
 
 - `<CameraStage :stops="[...]">` / `<CameraNode id="..." :x="..." :y="..." :width="280" tag="..." title="...">`
+- `<ArtSlot :svg="art" mood="day|dusk|night" auto-palette transition-name="deck-hero" :focus-steps="['*', 'bridge', '*']" reveal-depth bleed />`（`i484-svg-art` 連携・Light DOM 展開・`CameraStage` 内ズーム背景や `split-bleed` 右面にも配置可能）
 - `<FocusList :items="[{ title, detail, badge }]" />`
 - `<MetricCard label="..." value="..." note="..." accent>`
 - `<Callout title="..." tone="accent|neutral|warning">`
