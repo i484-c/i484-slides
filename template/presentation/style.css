@@ -1,23 +1,27 @@
 /*
- * Example Deck Style Override (Presentation Mode)
- * -----------------------------------------------
- * Customize these CSS variables per deck based on the prompt & audience.
+ * i484-slides Presentation Template Style
+ * ---------------------------------------
+ * House grammar: paper white + ink monochrome, flat matte surfaces,
+ * 2px/1px micro-radius, 1px hairlines, self-hosted house fonts.
+ * Optional deck-level choice: one pigment accent by meaning (here: 朱 shu).
+ * Remove --slide-accent override to stay pure monochrome/ink.
  */
 
 :root,
 html.dark {
-  --slide-bg: #111318;
-  --slide-surface: #191d26;
-  --slide-surface-subtle: #202633;
-  --slide-fg: #f3f5f8;
-  --slide-fg-muted: #a3adbf;
-  --slide-accent: #38bdf8;
-  --slide-accent-soft: color-mix(in srgb, var(--slide-accent) 16%, var(--slide-surface));
-  --slide-accent-contrast: #0b111a;
-  --slide-border: color-mix(in srgb, var(--slide-fg) 14%, transparent);
-  --slide-border-strong: color-mix(in srgb, var(--slide-fg) 28%, transparent);
-  --slide-radius: 6px;
-  --slide-font-sans: "IBM Plex Sans JP", "Hiragino Kaku Gothic ProN", sans-serif;
-  --slide-font-display: "IBM Plex Sans JP", "Hiragino Kaku Gothic ProN", sans-serif;
-  --slide-font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+  --slide-bg: #ffffff;
+  --slide-surface: #ffffff;
+  --slide-surface-subtle: #f7f7f7;
+  --slide-fg: #121212;
+  --slide-fg-muted: #595959;
+  --slide-accent: var(--slide-pigment-shu, #c23b2b);
+  --slide-accent-soft: color-mix(in srgb, var(--slide-accent) 8%, var(--slide-surface));
+  --slide-accent-contrast: #ffffff;
+  --slide-border: #e5e5e5;
+  --slide-border-strong: #d4d4d4;
+  --slide-radius: 2px;
+  --slide-radius-sm: 1px;
+  --slide-font-sans: "YuGothic", "Yu Gothic", "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", sans-serif;
+  --slide-font-display: "Source Han Sans JP Heavy", "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", sans-serif;
+  --slide-font-mono: "M PLUS Rounded 1c", ui-monospace, SFMono-Regular, Menlo, monospace;
 }

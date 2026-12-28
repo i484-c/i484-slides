@@ -144,14 +144,14 @@ onBeforeUnmount(() => {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-family: "Hiragino Kaku Gothic ProN", "IBM Plex Sans JP", sans-serif;
+  font-family: var(--slide-font-sans, "YuGothic", "Hiragino Kaku Gothic ProN", sans-serif);
   font-size: 12px;
   font-weight: 500;
   padding: 0 9px;
   height: 32px;
   line-height: 1;
   white-space: nowrap;
-  border-radius: 4px;
+  border-radius: var(--slide-radius, 2px);
   width: auto !important;
   margin-top: auto;
   margin-bottom: auto;
@@ -168,7 +168,7 @@ onBeforeUnmount(() => {
   right: 6px;
   bottom: 2px;
   height: 2.5px;
-  border-radius: 999px;
+  border-radius: var(--slide-radius-sm, 1px);
   background: currentColor;
 }
 
@@ -197,7 +197,7 @@ onBeforeUnmount(() => {
   border-bottom: 1px solid rgba(128, 128, 128, 0.16);
   cursor: grab;
   user-select: none;
-  font-family: "Hiragino Kaku Gothic ProN", "IBM Plex Sans JP", sans-serif;
+  font-family: var(--slide-font-sans, "YuGothic", "Hiragino Kaku Gothic ProN", sans-serif);
   font-size: 11.5px;
 }
 
@@ -225,7 +225,7 @@ onBeforeUnmount(() => {
   color: inherit;
   font-size: 11px;
   padding: 2px 5px;
-  border-radius: 3px;
+  border-radius: var(--slide-radius-sm, 1px);
   cursor: pointer;
   opacity: 0.65;
 }

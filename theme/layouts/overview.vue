@@ -64,7 +64,7 @@ defineProps<{
   flex-shrink: 0;
   padding: 16px 22px;
   background: var(--slide-accent-soft);
-  border-left: 4px solid var(--slide-accent);
+  border-left: 1px solid var(--slide-accent);
   border-radius: 0 var(--slide-radius) var(--slide-radius) 0;
   font-size: 20px;
   font-weight: 600;

@@ -20,7 +20,7 @@ withDefaults(defineProps<{
 .i484-callout {
   padding: 14px 18px;
   border-radius: 0 var(--slide-radius) var(--slide-radius) 0;
-  border-left: 4px solid var(--slide-accent);
+  border-left: 1px solid var(--slide-accent);
   background: var(--slide-accent-soft);
   font-size: var(--slide-text-sm);
   line-height: 1.5;
@@ -33,7 +33,7 @@ withDefaults(defineProps<{
 
 .i484-callout.tone-warning {
   border-left-color: var(--slide-warning);
-  background: color-mix(in srgb, var(--slide-warning) 12%, var(--slide-surface));
+  background: color-mix(in srgb, var(--slide-warning) 8%, var(--slide-surface));
 }
 
 .i484-callout-title {

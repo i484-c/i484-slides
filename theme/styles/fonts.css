@@ -1,0 +1,31 @@
+/*
+ * i484-slides Self-Hosted House Fonts
+ * -----------------------------------
+ * Source Han Sans JP Heavy (headings) and M PLUS Rounded 1c Medium/Bold
+ * (numbers, labels, monospace-style UI). Both are licensed under the
+ * SIL Open Font License 1.1; see theme/assets/fonts/README.md.
+ */
+
+@font-face {
+  font-family: "Source Han Sans JP Heavy";
+  src: url("../assets/fonts/SourceHanSansJP-Heavy.woff2") format("woff2");
+  font-weight: 400 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "M PLUS Rounded 1c";
+  src: url("../assets/fonts/MPLUSRounded1c-Medium.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "M PLUS Rounded 1c";
+  src: url("../assets/fonts/MPLUSRounded1c-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}

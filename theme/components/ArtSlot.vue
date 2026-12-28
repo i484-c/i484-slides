@@ -159,7 +159,7 @@ watch([clickIndex, sanitizedSvg, () => props.revealDepth], () => {
 
 .i484-art-slot :deep([data-group]),
 .i484-art-slot :deep([data-depth]) {
-  transition: opacity 320ms cubic-bezier(0.22, 1, 0.36, 1), filter 320ms ease;
+  transition: opacity var(--slide-duration-base) var(--slide-ease-glide), filter var(--slide-duration-base) var(--slide-ease-glide);
 }
 
 .i484-art-slot[data-focus-group]:not([data-focus-group=""]):not([data-focus-group="*"]) :deep([data-group]) {

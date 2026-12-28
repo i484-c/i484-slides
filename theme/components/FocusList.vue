@@ -84,18 +84,19 @@ const activeIndex = computed(() => {
   align-items: start;
   padding: 16px 20px;
   background: var(--slide-surface);
-  border: 1.5px solid var(--slide-border);
+  border: 1px solid var(--slide-border);
   border-radius: var(--slide-radius);
   transition:
-    opacity var(--slide-duration-base) var(--slide-ease),
-    transform var(--slide-duration-base) var(--slide-ease),
-    border-color var(--slide-duration-base) var(--slide-ease);
+    opacity var(--slide-duration-base) var(--slide-ease-glide),
+    transform var(--slide-duration-settle) var(--slide-ease-suton),
+    border-color var(--slide-duration-base) var(--slide-ease-glide),
+    background-color var(--slide-duration-base) var(--slide-ease-glide);
 }
 
 .i484-focus-item.is-active {
   border-color: var(--slide-accent);
   background: var(--slide-accent-soft);
-  transform: translateX(6px);
+  transform: translateX(4px);
 }
 
 .i484-focus-item.is-dimmed {

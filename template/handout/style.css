@@ -1,22 +1,26 @@
 /*
- * Example Deck Style Override (Handout / PDF Mode)
- * ------------------------------------------------
- * High-contrast light paper palette tuned for crisp PDF reading and printing.
+ * i484-slides Handout Template Style
+ * ----------------------------------
+ * Light paper-safe monochrome/ink: white paper, ink text, 1px hairlines,
+ * 2px/1px micro-radius, flat matte surfaces, self-hosted house fonts.
+ * No decorative pigment accents in handout mode; add at most 2 by meaning
+ * only when the document truly needs them.
  */
 
 :root {
-  --slide-bg: #f6f4ef;
+  --slide-bg: #ffffff;
   --slide-surface: #ffffff;
-  --slide-surface-subtle: #ede9e0;
-  --slide-fg: #1c1b18;
-  --slide-fg-muted: #57534a;
-  --slide-accent: #255091;
-  --slide-accent-soft: color-mix(in srgb, var(--slide-accent) 10%, var(--slide-surface));
+  --slide-surface-subtle: #f7f7f7;
+  --slide-fg: #121212;
+  --slide-fg-muted: #595959;
+  --slide-accent: #121212;
+  --slide-accent-soft: color-mix(in srgb, var(--slide-accent) 8%, var(--slide-surface));
   --slide-accent-contrast: #ffffff;
-  --slide-border: color-mix(in srgb, var(--slide-fg) 14%, transparent);
-  --slide-border-strong: color-mix(in srgb, var(--slide-fg) 28%, transparent);
-  --slide-radius: 4px;
-  --slide-font-sans: "BIZ UDPGothic", "Hiragino Kaku Gothic ProN", sans-serif;
-  --slide-font-display: "BIZ UDPGothic", "Hiragino Kaku Gothic ProN", sans-serif;
-  --slide-font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+  --slide-border: #e5e5e5;
+  --slide-border-strong: #d4d4d4;
+  --slide-radius: 2px;
+  --slide-radius-sm: 1px;
+  --slide-font-sans: "YuGothic", "Yu Gothic", "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", sans-serif;
+  --slide-font-display: "Source Han Sans JP Heavy", "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", sans-serif;
+  --slide-font-mono: "M PLUS Rounded 1c", ui-monospace, SFMono-Regular, Menlo, monospace;
 }

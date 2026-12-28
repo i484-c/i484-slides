@@ -1,35 +1,41 @@
 /*
- * i484-slides Neutral Design Token Contract
- * -----------------------------------------
- * Override any of these custom properties in your deck's `style.css`
- * to establish the visual identity chosen for that presentation or handout.
+ * i484-slides House Theme Tokens
+ * ------------------------------
+ * Default look: i484 "hard nata de coco" + paper slide grammar.
+ * Monochrome/ink, matte flat surfaces, 2px/1px micro-radius, 1px hairlines.
+ * Decks may override any custom property in `style.css`; pick at most
+ * 2 optional pigment accents by meaning, or stay monochrome/ink.
  */
 
 :root {
-  /* Palette (Neutral Light fallback) */
-  --slide-bg: #f8f8f6;
+  /* Palette (i484 house light: paper white + ink) */
+  --slide-bg: #ffffff;
   --slide-surface: #ffffff;
-  --slide-surface-subtle: #f1f0ec;
-  --slide-fg: #161615;
-  --slide-fg-muted: #5a5955;
-  --slide-accent: #1d4ed8;
-  --slide-accent-soft: color-mix(in srgb, var(--slide-accent) 12%, var(--slide-surface));
+  --slide-surface-subtle: #f7f7f7;
+  --slide-fg: #121212;
+  --slide-fg-muted: #595959;
+  --slide-accent: #121212;
+  --slide-accent-soft: color-mix(in srgb, var(--slide-accent) 8%, var(--slide-surface));
   --slide-accent-contrast: #ffffff;
-  --slide-border: color-mix(in srgb, var(--slide-fg) 14%, transparent);
-  --slide-border-strong: color-mix(in srgb, var(--slide-fg) 28%, transparent);
+  --slide-border: #e5e5e5;
+  --slide-border-strong: #d4d4d4;
 
   /* Code & Semantic */
-  --slide-code-bg: #18181b;
-  --slide-code-fg: #f4f4f5;
-  --slide-mark: color-mix(in srgb, var(--slide-accent) 28%, transparent);
-  --slide-success: #15803d;
-  --slide-warning: #b45309;
-  --slide-danger: #b91c1c;
+  --slide-code-bg: #121212;
+  --slide-code-fg: #f5f5f5;
+  --slide-mark: color-mix(in srgb, var(--slide-accent) 18%, transparent);
+  --slide-success: #22734e;
+  --slide-warning: #b8542c;
+  --slide-danger: #c23b2b;
 
-  /* Typography (Override via deck frontmatter `fonts:` or deck `style.css`) */
-  --slide-font-sans: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", "Meiryo", system-ui, -apple-system, sans-serif;
-  --slide-font-display: var(--slide-font-sans);
-  --slide-font-mono: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+  /* Typography (self-hosted house fonts; override via deck `style.css` if needed) */
+  --slide-font-display: "Source Han Sans JP Heavy", "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", sans-serif;
+  --slide-font-sans: "YuGothic", "Yu Gothic", "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", sans-serif;
+  --slide-font-mono: "M PLUS Rounded 1c", ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+  --slide-weight-display: 900;
+  --slide-weight-sans: 400;
+  --slide-weight-bold: 700;
+  --slide-font-variant-numeric: tabular-nums;
 
   /* Type Scale (1280x720 fixed canvas) */
   --slide-text-base: 22px;
@@ -41,7 +47,7 @@
   --slide-leading-body: 1.55;
   --slide-leading-heading: 1.2;
 
-  /* Geometry & Safe Area (1280x720) */
+  /* Geometry & Safe Area (1280x720): 2px / 1px micro-radius, 1px hairlines */
   --slide-width: 1280px;
   --slide-height: 720px;
   --slide-pad-x: 68px;
@@ -49,67 +55,130 @@
   --slide-gap: 28px;
   --slide-header-h: 72px;
   --slide-footer-h: 36px;
-  --slide-radius: 6px;
-  --slide-radius-sm: 3px;
+  --slide-radius: 2px;
+  --slide-radius-sm: 1px;
+  --slide-hairline: 1px;
+  --slide-shadow: 0 1px 0 rgba(18, 18, 18, 0.06);
 
-  /* Motion */
-  --slide-ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --slide-duration-fast: 180ms;
-  --slide-duration-base: 380ms;
-  --slide-duration-camera: 720ms;
+  /*
+   * Motion: i484-slides 5-vocabulary
+   * ぐにっ (press)   : quick tactile press, no overshoot
+   * すーっ (glide)   : zero-bounce glide for slides, camera, view transitions
+   * すとんっ (settle): soft settle bounce, overshoot <= 0.14 (y <= 1.14)
+   * かちっ (confirm) : crisp confirmation, no strong bounce
+   * ころっ (cascade) : 30ms staggered reveal
+   */
+  --slide-ease-guni: cubic-bezier(0.2, 0, 0.2, 1);
+  --slide-ease-glide: cubic-bezier(0.2, 0.9, 0.3, 1);
+  --slide-ease-suton: cubic-bezier(0.22, 1.14, 0.36, 1);
+  --slide-ease-kachi: cubic-bezier(0.2, 0, 0.2, 1);
+  --slide-ease-koro: var(--slide-ease-glide);
+  --slide-ease: var(--slide-ease-glide);
+  --slide-duration-press: 90ms;
+  --slide-duration-fast: 140ms;
+  --slide-duration-base: 320ms;
+  --slide-duration-settle: 380ms;
+  --slide-duration-confirm: 140ms;
+  --slide-duration-camera: 640ms;
+  --slide-stagger: 30ms;
 
   /* Presenter Laser */
   --slide-laser-color: #ef4444;
 
+  /*
+   * Optional 12 Japanese matte pigments (i484 pigments).
+   * Default is monochrome/ink: a deck picks at most 2 pigment accents by
+   * meaning (e.g. accent + semantic signal), never as decoration.
+   * Ink contrast notes (WCAG ratio against the listed ink):
+   *   shu #C23B2B        white 5.31:1   (ink #161616 3.53:1)
+   *   koubai #D13267     white 4.81:1   (ink #161616 3.89:1)
+   *   kaki #B8542C       white 4.84:1   (ink #161616 3.87:1)
+   *   oudo #D6941E       ink #161616 7.24:1 (white 2.59:1)
+   *   kihada #DFDF24     ink #161616 13.13:1 (white 1.43:1)
+   *   wakakusa #537D25   white 4.85:1   (ink #161616 3.86:1)
+   *   fukamidori #22734E white 5.78:1   (ink #161616 3.24:1)
+   *   seiji #1F7578      white 5.42:1   (ink #161616 3.46:1)
+   *   asagi #2C749E      white 5.12:1   (ink #161616 3.66:1)
+   *   ai #255091         white 7.97:1   (ink #161616 2.35:1)
+   *   fujizumi #5F518A   white 6.93:1   (ink #161616 2.70:1)
+   *   haicha #6B6054     white 6.13:1   (ink #161616 3.06:1)
+   * Usage example: --slide-accent: var(--slide-pigment-ai);
+   */
+  --slide-pigment-shu: #c23b2b;
+  --slide-pigment-shu-ink: #ffffff;
+  --slide-pigment-koubai: #d13267;
+  --slide-pigment-koubai-ink: #ffffff;
+  --slide-pigment-kaki: #b8542c;
+  --slide-pigment-kaki-ink: #ffffff;
+  --slide-pigment-oudo: #d6941e;
+  --slide-pigment-oudo-ink: #161616;
+  --slide-pigment-kihada: #dfdf24;
+  --slide-pigment-kihada-ink: #161616;
+  --slide-pigment-wakakusa: #537d25;
+  --slide-pigment-wakakusa-ink: #ffffff;
+  --slide-pigment-fukamidori: #22734e;
+  --slide-pigment-fukamidori-ink: #ffffff;
+  --slide-pigment-seiji: #1f7578;
+  --slide-pigment-seiji-ink: #ffffff;
+  --slide-pigment-asagi: #2c749e;
+  --slide-pigment-asagi-ink: #ffffff;
+  --slide-pigment-ai: #255091;
+  --slide-pigment-ai-ink: #ffffff;
+  --slide-pigment-fujizumi: #5f518a;
+  --slide-pigment-fujizumi-ink: #ffffff;
+  --slide-pigment-haicha: #6b6054;
+  --slide-pigment-haicha-ink: #ffffff;
+
   /* Optional SVG Art Palette Hooks (loose-coupled for external SVG art such as i484-svg-art) */
-  --slide-art-1: #e99db4;
-  --slide-art-2: #da684e;
-  --slide-art-3: #e2ae55;
-  --slide-art-4: #8eaab9;
-  --slide-art-5: #46877b;
+  --slide-art-1: #d9d9d9;
+  --slide-art-2: #9a9a9a;
+  --slide-art-3: #6b6b6b;
+  --slide-art-4: #3d3d3d;
+  --slide-art-5: #121212;
   --slide-art-shade-ink: #000000;
 
   /* Invert Surface Tokens (for contrast break slides inside light decks) */
-  --slide-invert-bg: #141413;
-  --slide-invert-surface: #1e1e1c;
-  --slide-invert-surface-subtle: #262623;
-  --slide-invert-fg: #f2f1ec;
-  --slide-invert-fg-muted: #9e9d96;
-  --slide-invert-border: rgba(242, 241, 236, 0.16);
-  --slide-invert-border-strong: rgba(242, 241, 236, 0.34);
+  --slide-invert-bg: #121212;
+  --slide-invert-surface: #1a1a1a;
+  --slide-invert-surface-subtle: #222222;
+  --slide-invert-fg: #f5f5f5;
+  --slide-invert-fg-muted: #a3a3a3;
+  --slide-invert-border: rgba(245, 245, 245, 0.16);
+  --slide-invert-border-strong: rgba(245, 245, 245, 0.32);
 }
 
 html.dark {
-  --slide-bg: #111113;
-  --slide-surface: #1b1b1f;
-  --slide-surface-subtle: #232329;
-  --slide-fg: #f3f3f1;
-  --slide-fg-muted: #a1a1aa;
-  --slide-accent: #60a5fa;
-  --slide-accent-soft: color-mix(in srgb, var(--slide-accent) 16%, var(--slide-surface));
-  --slide-accent-contrast: #0b0b0d;
-  --slide-border: color-mix(in srgb, var(--slide-fg) 15%, transparent);
-  --slide-border-strong: color-mix(in srgb, var(--slide-fg) 30%, transparent);
-  --slide-code-bg: #0c0c0e;
-  --slide-code-fg: #f4f4f5;
-  --slide-mark: color-mix(in srgb, var(--slide-accent) 34%, transparent);
+  /* Palette (i484 house dark: neutral ink, no blue tint) */
+  --slide-bg: #121212;
+  --slide-surface: #1a1a1a;
+  --slide-surface-subtle: #222222;
+  --slide-fg: #f5f5f5;
+  --slide-fg-muted: #a3a3a3;
+  --slide-accent: #f5f5f5;
+  --slide-accent-soft: color-mix(in srgb, var(--slide-accent) 10%, var(--slide-surface));
+  --slide-accent-contrast: #121212;
+  --slide-border: #2e2e2e;
+  --slide-border-strong: #444444;
+  --slide-code-bg: #0d0d0d;
+  --slide-code-fg: #f5f5f5;
+  --slide-mark: color-mix(in srgb, var(--slide-accent) 22%, transparent);
 
-  /* Dark-optimized SVG Art Palette Hooks (|ΔL| >= 0.14 vs #111113, --slide-art-5 darkest anchor) */
-  --slide-art-1: #e59ab2;
-  --slide-art-2: #e37b63;
-  --slide-art-3: #ecc168;
-  --slide-art-4: #7a9bb5;
-  --slide-art-5: #000000;
+  /* Dark-optimized SVG Art Palette Hooks (|ΔL| >= 0.10 vs #121212) */
+  --slide-art-1: #e5e5e5;
+  --slide-art-2: #c2c2c2;
+  --slide-art-3: #9e9e9e;
+  --slide-art-4: #7a7a7a;
+  --slide-art-5: #5d5d5d;
   --slide-art-shade-ink: #000000;
 
   /* Invert Surface Tokens (for light contrast break slides inside dark decks) */
-  --slide-invert-bg: #f5f5f3;
+  --slide-invert-bg: #ffffff;
   --slide-invert-surface: #ffffff;
-  --slide-invert-surface-subtle: #eae9e4;
-  --slide-invert-fg: #141413;
-  --slide-invert-fg-muted: #595955;
-  --slide-invert-border: rgba(20, 20, 19, 0.14);
-  --slide-invert-border-strong: rgba(20, 20, 19, 0.3);
+  --slide-invert-surface-subtle: #f7f7f7;
+  --slide-invert-fg: #121212;
+  --slide-invert-fg-muted: #595959;
+  --slide-invert-border: rgba(18, 18, 18, 0.14);
+  --slide-invert-border-strong: rgba(18, 18, 18, 0.3);
 }
 
 /* Per-slide tone inversion helper */
@@ -121,22 +190,22 @@ html.dark {
   --slide-fg-muted: var(--slide-invert-fg-muted);
   --slide-border: var(--slide-invert-border);
   --slide-border-strong: var(--slide-invert-border-strong);
-  --slide-art-1: #e59ab2;
-  --slide-art-2: #e37b63;
-  --slide-art-3: #ecc168;
-  --slide-art-4: #7a9bb5;
-  --slide-art-5: #000000;
+  --slide-art-1: #e5e5e5;
+  --slide-art-2: #c2c2c2;
+  --slide-art-3: #9e9e9e;
+  --slide-art-4: #7a7a7a;
+  --slide-art-5: #5d5d5d;
   --slide-art-shade-ink: #000000;
   background-color: var(--slide-bg);
   color: var(--slide-fg);
 }
 
 html.dark .i484-tone-invert {
-  --slide-art-1: #e99db4;
-  --slide-art-2: #da684e;
-  --slide-art-3: #e2ae55;
-  --slide-art-4: #8eaab9;
-  --slide-art-5: #46877b;
+  --slide-art-1: #d9d9d9;
+  --slide-art-2: #9a9a9a;
+  --slide-art-3: #6b6b6b;
+  --slide-art-4: #3d3d3d;
+  --slide-art-5: #121212;
   --slide-art-shade-ink: #000000;
 }
 

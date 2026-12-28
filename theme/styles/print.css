@@ -1,7 +1,7 @@
 /*
  * i484-slides Print & PDF Stability Layer
  * ---------------------------------------
- * Ensures exact colors, crisp page breaks, and flat motion states
+ * Ensures exact paper/ink colors, crisp page breaks, and flat motion states
  * during `slidev export` and browser printing.
  */
 
@@ -49,6 +49,12 @@
   .i484-draw-line.slidev-vclick-hidden {
     stroke-dashoffset: 0 !important;
     opacity: 1 !important;
+  }
+
+  /* Flatten ころっ cascade so every item prints in final state */
+  .i484-motion-koro > * {
+    opacity: 1 !important;
+    transform: none !important;
   }
 
   /* Flatten i484-svg-art slots for crisp print / PDF handouts */

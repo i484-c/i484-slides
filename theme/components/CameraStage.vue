@@ -80,8 +80,7 @@ provide('i484-camera-active-id', activeId)
   width: 100%;
   height: 100%;
   overflow: hidden;
-  background-image: radial-gradient(color-mix(in srgb, var(--slide-fg) 10%, transparent) 1px, transparent 1px);
-  background-size: 24px 24px;
+  background: var(--slide-surface-subtle);
 }
 
 .i484-camera-clicks {
@@ -97,7 +96,7 @@ provide('i484-camera-active-id', activeId)
   width: 100%;
   height: 100%;
   transform-origin: center center;
-  transition: transform var(--slide-duration-camera) var(--slide-ease);
+  transition: transform var(--slide-duration-camera) var(--slide-ease-glide);
   will-change: transform;
 }
 
@@ -110,11 +109,10 @@ provide('i484-camera-active-id', activeId)
   gap: 10px;
   padding: 6px 12px;
   border-radius: var(--slide-radius-sm);
-  background: color-mix(in srgb, var(--slide-surface) 90%, transparent);
+  background: var(--slide-surface);
   border: 1px solid var(--slide-border);
   font-size: var(--slide-text-xs);
   color: var(--slide-fg);
-  backdrop-filter: blur(6px);
 }
 
 .i484-camera-step {
@@ -135,13 +133,13 @@ provide('i484-camera-active-id', activeId)
 .i484-camera-dot {
   width: 6px;
   height: 6px;
-  border-radius: 999px;
+  border-radius: var(--slide-radius-sm);
   background: var(--slide-border-strong);
-  transition: background var(--slide-duration-fast) var(--slide-ease), transform var(--slide-duration-fast) var(--slide-ease);
+  transition: background var(--slide-duration-fast) var(--slide-ease-glide), transform var(--slide-duration-fast) var(--slide-ease-glide);
 }
 
 .i484-camera-dot.is-active {
   background: var(--slide-accent);
-  transform: scale(1.35);
+  transform: scale(1.15);
 }
 </style>

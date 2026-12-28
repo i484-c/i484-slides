@@ -44,18 +44,18 @@ const nodeStyle = computed(() => ({
   position: absolute;
   transform: translate(-50%, -50%);
   background: var(--slide-surface);
-  border: 1.5px solid var(--slide-border);
+  border: 1px solid var(--slide-border);
   border-radius: var(--slide-radius);
   padding: 16px 18px;
   transition:
-    opacity var(--slide-duration-base) var(--slide-ease),
-    border-color var(--slide-duration-base) var(--slide-ease),
-    box-shadow var(--slide-duration-base) var(--slide-ease);
+    opacity var(--slide-duration-base) var(--slide-ease-glide),
+    border-color var(--slide-duration-base) var(--slide-ease-glide),
+    background-color var(--slide-duration-base) var(--slide-ease-glide);
 }
 
 .i484-camera-node.is-active {
   border-color: var(--slide-accent);
-  box-shadow: 0 0 0 3px var(--slide-accent-soft);
+  background: var(--slide-accent-soft);
 }
 
 .i484-camera-node.is-dimmed {
@@ -66,8 +66,8 @@ const nodeStyle = computed(() => ({
   font-size: 12px;
   font-weight: 700;
   color: var(--slide-accent);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  text-transform: none;
   margin-bottom: 4px;
 }
 

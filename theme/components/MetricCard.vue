@@ -26,7 +26,7 @@ defineProps<{
   padding: 20px 22px;
   background: var(--slide-surface);
   border: 1px solid var(--slide-border);
-  border-top: 3px solid var(--slide-border-strong);
+  border-top: 1px solid var(--slide-border-strong);
   border-radius: var(--slide-radius);
   min-width: 0;
 }
@@ -39,15 +39,15 @@ defineProps<{
 .i484-metric-label {
   font-size: var(--slide-text-xs);
   font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  text-transform: none;
   color: var(--slide-accent);
 }
 
 .i484-metric-value {
   font-family: var(--slide-font-display);
   font-size: 38px;
-  font-weight: 700;
+  font-weight: var(--slide-weight-display, 900);
   line-height: 1.1;
   color: var(--slide-fg);
 }

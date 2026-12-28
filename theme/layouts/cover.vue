@@ -36,7 +36,7 @@ defineProps<{
   top: 0;
   left: 0;
   width: 100%;
-  height: 6px;
+  height: 1px;
   background: var(--slide-accent);
 }
 
@@ -58,7 +58,7 @@ defineProps<{
   line-height: 1.14;
   letter-spacing: -0.025em;
   margin-bottom: 18px;
-  max-width: 18ch;
+  max-width: 15em;
 }
 
 .i484-cover.is-center .i484-cover-content :deep(h1) {

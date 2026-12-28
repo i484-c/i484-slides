@@ -1,36 +1,41 @@
 /*
  * i484-slides Motion Grammar
  * --------------------------
- * Curated transitions for:
- * 1. Element morphing (View Transitions + Shiki Magic Move + v-mark)
- * 2. Spatial camera (CameraStage pan/zoom)
- * 3. 2D structural navigation & click focus
+ * 5-vocabulary aligned with i484 house motion:
+ *   ぐにっ (press)   : quick tactile press, no overshoot
+ *   すーっ (glide)   : zero-bounce glide for view transitions, camera, reveals
+ *   すとんっ (settle): soft settle bounce with overshoot <= 0.14
+ *   かちっ (confirm) : crisp confirmation, no strong bounce
+ *   ころっ (cascade) : 30ms staggered reveal
+ *
+ * Expressive Slidev features (View Transitions, Shiki Magic Move, camera,
+ * v-mark) stay enabled; curves and timings use the house tokens.
  */
 
-/* View Transitions timing */
+/* View Transitions: すーっ glide */
 ::view-transition-group(*) {
   animation-duration: var(--slide-duration-base);
-  animation-timing-function: var(--slide-ease);
+  animation-timing-function: var(--slide-ease-glide);
 }
 
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation-duration: var(--slide-duration-base);
-  animation-timing-function: var(--slide-ease);
+  animation-timing-function: var(--slide-ease-glide);
 }
 
-/* v-click smooth reveal without layout jump */
+/* v-click reveal: すとんっ settle without layout jump */
 .slidev-vclick-target {
   transition:
-    opacity var(--slide-duration-fast) var(--slide-ease),
-    transform var(--slide-duration-fast) var(--slide-ease),
-    filter var(--slide-duration-fast) var(--slide-ease);
+    opacity var(--slide-duration-base) var(--slide-ease-glide),
+    transform var(--slide-duration-settle) var(--slide-ease-suton),
+    filter var(--slide-duration-base) var(--slide-ease-glide);
 }
 
 .slidev-vclick-hidden {
   opacity: 0;
   pointer-events: none;
-  transform: translateY(6px);
+  transform: translateY(4px);
 }
 
 /* SVG diagram stroke-draw primitive (works with v-click) */
@@ -38,8 +43,8 @@
   stroke-dasharray: 420;
   stroke-dashoffset: 0;
   transition:
-    stroke-dashoffset var(--slide-duration-camera) var(--slide-ease),
-    opacity var(--slide-duration-fast) var(--slide-ease);
+    stroke-dashoffset var(--slide-duration-camera) var(--slide-ease-glide),
+    opacity var(--slide-duration-fast) var(--slide-ease-glide);
 }
 
 .i484-draw-line.slidev-vclick-hidden {
@@ -48,28 +53,80 @@
   transform: none;
 }
 
-/* Crisp scale/slide reveal for SVG nodes & graphic blocks */
+/* Crisp scale/slide reveal for SVG nodes & graphic blocks: かちっ confirm */
 .i484-reveal-scale {
   transform-box: fill-box;
   transform-origin: center;
   transition:
-    opacity var(--slide-duration-base) var(--slide-ease),
-    transform var(--slide-duration-base) var(--slide-ease);
+    opacity var(--slide-duration-fast) var(--slide-ease-kachi),
+    transform var(--slide-duration-confirm) var(--slide-ease-kachi);
 }
 
 .i484-reveal-scale.slidev-vclick-hidden {
   opacity: 0;
-  transform: scale(0.94);
+  transform: scale(0.97);
 }
 
-/* Shiki Magic Move polish */
+/* Shiki Magic Move polish: すーっ glide */
 .shiki-magic-move-move {
-  transition: all var(--slide-duration-base) var(--slide-ease) !important;
+  transition: all var(--slide-duration-base) var(--slide-ease-glide) !important;
 }
 
 .shiki-magic-move-enter-active,
 .shiki-magic-move-leave-active {
-  transition: all var(--slide-duration-base) var(--slide-ease) !important;
+  transition: all var(--slide-duration-base) var(--slide-ease-glide) !important;
+}
+
+/* Motion vocabulary utility classes */
+.i484-motion-guni {
+  transition:
+    transform var(--slide-duration-press) var(--slide-ease-guni),
+    background-color var(--slide-duration-press) var(--slide-ease-guni),
+    border-color var(--slide-duration-press) var(--slide-ease-guni);
+}
+
+.i484-motion-guni:active {
+  transform: translateY(1px) scale(0.99);
+}
+
+.i484-motion-sue {
+  transition:
+    opacity var(--slide-duration-base) var(--slide-ease-glide),
+    transform var(--slide-duration-base) var(--slide-ease-glide);
+}
+
+.i484-motion-suton {
+  transition:
+    opacity var(--slide-duration-settle) var(--slide-ease-suton),
+    transform var(--slide-duration-settle) var(--slide-ease-suton);
+}
+
+.i484-motion-kachi {
+  transition:
+    opacity var(--slide-duration-confirm) var(--slide-ease-kachi),
+    transform var(--slide-duration-confirm) var(--slide-ease-kachi);
+}
+
+.i484-motion-koro > * {
+  opacity: 0;
+  transform: translateY(4px);
+  transition:
+    opacity var(--slide-duration-base) var(--slide-ease-glide),
+    transform var(--slide-duration-base) var(--slide-ease-glide);
+}
+
+.i484-motion-koro > *:nth-child(1) { transition-delay: 0ms; }
+.i484-motion-koro > *:nth-child(2) { transition-delay: calc(var(--slide-stagger) * 1); }
+.i484-motion-koro > *:nth-child(3) { transition-delay: calc(var(--slide-stagger) * 2); }
+.i484-motion-koro > *:nth-child(4) { transition-delay: calc(var(--slide-stagger) * 3); }
+.i484-motion-koro > *:nth-child(5) { transition-delay: calc(var(--slide-stagger) * 4); }
+.i484-motion-koro > *:nth-child(6) { transition-delay: calc(var(--slide-stagger) * 5); }
+.i484-motion-koro > *:nth-child(n + 7) { transition-delay: calc(var(--slide-stagger) * 6); }
+
+.i484-motion-koro.is-revealed > *,
+.i484-motion-koro .slidev-vclick-target:not(.slidev-vclick-hidden) {
+  opacity: 1;
+  transform: none;
 }
 
 /* Reduced motion preference */
@@ -82,7 +139,13 @@
 
   .slidev-vclick-target,
   .i484-camera-world,
-  .i484-focus-item {
+  .i484-focus-item,
+  .i484-motion-guni,
+  .i484-motion-sue,
+  .i484-motion-suton,
+  .i484-motion-kachi,
+  .i484-motion-koro > * {
     transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
   }
 }

@@ -71,7 +71,7 @@ defineProps<{
   bottom: 0;
   left: 0;
   width: 240px;
-  height: 6px;
+  height: 1px;
   background: var(--slide-accent);
 }
 </style>

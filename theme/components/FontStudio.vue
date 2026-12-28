@@ -33,8 +33,18 @@ interface FontPreset {
 
 const WEB_PRESETS: FontPreset[] = [
   {
+    id: 'i484-house',
+    name: 'i484 ハウス（標準）',
+    note: '源ノ角ゴ Heavy × M PLUS Rounded',
+    display: '"Source Han Sans JP Heavy", "Hiragino Kaku Gothic ProN", sans-serif',
+    sans: '"YuGothic", "Yu Gothic", "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", sans-serif',
+    mono: '"M PLUS Rounded 1c", ui-monospace, monospace',
+    displayWeight: 900,
+    sansWeight: 400,
+  },
+  {
     id: 'ibm-plex',
-    name: 'IBM Plex（標準）',
+    name: 'IBM Plex',
     note: '精密・テック',
     display: '"IBM Plex Sans JP", "Hiragino Kaku Gothic ProN", sans-serif',
     sans: '"IBM Plex Sans JP", "Hiragino Kaku Gothic ProN", sans-serif',
@@ -157,7 +167,7 @@ const pickerSearch = ref('')
 const displayFont = ref(WEB_PRESETS[0].display)
 const sansFont = ref(WEB_PRESETS[0].sans)
 const monoFont = ref(WEB_PRESETS[0].mono)
-const displayWeight = ref(700)
+const displayWeight = ref(900)
 const sansWeight = ref(400)
 const paltEnabled = ref(true)
 const headingScale = ref(1)
@@ -485,7 +495,7 @@ function resetPreview() {
   headingScale.value = 1
   bodyScale.value = 1
   monoScale.value = 1
-  displayWeight.value = 700
+  displayWeight.value = 900
   sansWeight.value = 400
   paltEnabled.value = true
   statusMsg.value = '元に戻しました'
@@ -833,7 +843,7 @@ watch(() => props.open, async (isOpen) => {
 <style scoped>
 .i484-font-popover {
   width: 344px;
-  font-family: "Hiragino Kaku Gothic ProN", "IBM Plex Sans JP", sans-serif;
+  font-family: var(--slide-font-sans, "YuGothic", "Hiragino Kaku Gothic ProN", sans-serif);
 }
 
 .i484-seg {
@@ -841,7 +851,7 @@ watch(() => props.open, async (isOpen) => {
   grid-template-columns: repeat(2, 1fr);
   gap: 2px;
   padding: 2px;
-  border-radius: 5px;
+  border-radius: var(--slide-radius, 2px);
   background: rgba(128, 128, 128, 0.12);
 }
 
@@ -851,7 +861,7 @@ watch(() => props.open, async (isOpen) => {
   color: inherit;
   font-size: 11.5px;
   padding: 4px 6px;
-  border-radius: 4px;
+  border-radius: var(--slide-radius-sm, 1px);
   cursor: pointer;
   opacity: 0.72;
 }
@@ -873,7 +883,7 @@ watch(() => props.open, async (isOpen) => {
   color: inherit;
   border: none;
   padding: 6px 8px;
-  border-radius: 4px;
+  border-radius: var(--slide-radius-sm, 1px);
   cursor: pointer;
   font-size: 13px;
 }
@@ -899,7 +909,7 @@ watch(() => props.open, async (isOpen) => {
   background: rgba(128, 128, 128, 0.1);
   color: inherit;
   border: 1px solid rgba(128, 128, 128, 0.24);
-  border-radius: 4px;
+  border-radius: var(--slide-radius-sm, 1px);
   padding: 5px 8px;
   font-size: 12.5px;
   cursor: pointer;
@@ -909,7 +919,7 @@ watch(() => props.open, async (isOpen) => {
 .i484-picker-menu {
   margin-left: 52px;
   border: 1px solid rgba(128, 128, 128, 0.26);
-  border-radius: 5px;
+  border-radius: var(--slide-radius, 2px);
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -936,7 +946,7 @@ watch(() => props.open, async (isOpen) => {
   color: inherit;
   font-size: 10px;
   padding: 1px 6px;
-  border-radius: 999px;
+  border-radius: var(--slide-radius-sm, 1px);
   cursor: pointer;
   opacity: 0.72;
 }
@@ -953,7 +963,7 @@ watch(() => props.open, async (isOpen) => {
   background: rgba(128, 128, 128, 0.08);
   color: inherit;
   border: 1px solid rgba(128, 128, 128, 0.2);
-  border-radius: 3px;
+  border-radius: var(--slide-radius-sm, 1px);
   padding: 3px 6px;
   font-size: 11px;
 }
@@ -979,7 +989,7 @@ watch(() => props.open, async (isOpen) => {
   color: inherit;
   border: none;
   padding: 5px 7px;
-  border-radius: 3px;
+  border-radius: var(--slide-radius-sm, 1px);
   cursor: pointer;
   font-size: 12.5px;
 }
@@ -999,18 +1009,19 @@ watch(() => props.open, async (isOpen) => {
   font-weight: 600;
   line-height: 1;
   padding: 2px 5px;
-  border-radius: 3px;
+  border-radius: var(--slide-radius-sm, 1px);
   letter-spacing: 0.02em;
 }
 
 .i484-src-badge.is-web {
-  background: rgba(37, 99, 235, 0.14);
-  color: #1d4ed8;
+  background: rgba(128, 128, 128, 0.16);
+  color: inherit;
+  opacity: 0.8;
 }
 
 :global(html.dark) .i484-src-badge.is-web {
-  background: rgba(96, 165, 250, 0.2);
-  color: #93c5fd;
+  background: rgba(128, 128, 128, 0.2);
+  color: inherit;
 }
 
 .i484-src-badge.is-os {
@@ -1020,13 +1031,14 @@ watch(() => props.open, async (isOpen) => {
 }
 
 .i484-src-badge.is-local {
-  background: rgba(5, 150, 105, 0.14);
-  color: #047857;
+  background: rgba(128, 128, 128, 0.16);
+  color: inherit;
+  opacity: 0.8;
 }
 
 :global(html.dark) .i484-src-badge.is-local {
-  background: rgba(52, 211, 153, 0.2);
-  color: #6ee7b7;
+  background: rgba(128, 128, 128, 0.2);
+  color: inherit;
 }
 
 .i484-sub-row {
@@ -1048,7 +1060,7 @@ watch(() => props.open, async (isOpen) => {
   display: grid;
   gap: 2px;
   padding: 2px;
-  border-radius: 5px;
+  border-radius: var(--slide-radius, 2px);
   background: rgba(128, 128, 128, 0.1);
 }
 
@@ -1058,7 +1070,7 @@ watch(() => props.open, async (isOpen) => {
   color: inherit;
   font-size: 11px;
   padding: 3px 6px;
-  border-radius: 3.5px;
+  border-radius: var(--slide-radius-sm, 1px);
   cursor: pointer;
   opacity: 0.68;
   transition: background 120ms ease, opacity 120ms ease;
@@ -1073,7 +1085,8 @@ watch(() => props.open, async (isOpen) => {
   color: #141413;
   font-weight: 600;
   opacity: 1;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+  box-shadow: none;
+  border: 1px solid rgba(128, 128, 128, 0.3);
 }
 
 :global(html.dark) .i484-width-tab.is-on {
@@ -1086,7 +1099,7 @@ watch(() => props.open, async (isOpen) => {
   display: grid;
   gap: 2px;
   padding: 2px;
-  border-radius: 5px;
+  border-radius: var(--slide-radius, 2px);
   background: rgba(128, 128, 128, 0.08);
 }
 
@@ -1097,7 +1110,7 @@ watch(() => props.open, async (isOpen) => {
   font-size: 11px;
   line-height: 1.25;
   padding: 4px 4px;
-  border-radius: 3.5px;
+  border-radius: var(--slide-radius-sm, 1px);
   cursor: pointer;
   opacity: 0.72;
   text-align: center;
@@ -1116,7 +1129,8 @@ watch(() => props.open, async (isOpen) => {
   background: #ffffff;
   color: #141413;
   opacity: 1;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+  box-shadow: none;
+  border: 1px solid rgba(128, 128, 128, 0.3);
 }
 
 :global(html.dark) .i484-weight-cell.is-on {
@@ -1131,7 +1145,7 @@ watch(() => props.open, async (isOpen) => {
   color: inherit;
   font-size: 12px;
   padding: 5px 10px;
-  border-radius: 4px;
+  border-radius: var(--slide-radius-sm, 1px);
   cursor: pointer;
 }
 

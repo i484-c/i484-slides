@@ -9,9 +9,10 @@
 
 ## 主な特徴
 
-- **デザイン非固定の 16:9 基盤**: `theme/` は固定 16:9（`1280×720`）の骨格、12 種類のレイアウト、印刷保護 CSS のみを提供します。配色や書体はデッキごとの `slides.md`（`fonts:`）と `style.css`（`--slide-*` 変数）で自由に定義できます。
-- **「次へ」キーで進行する演出語彙**: Shiki Magic Move、View Transitions、空間カメラ（`CameraStage` / `CameraNode`）、`FocusList`、インライン SVG 描画アニメーション（`.i484-draw-line` / `.i484-reveal-scale`）を組み合わせて使えます。
-- **PDF 安定出力と Playwright 自動 QA**: `@media print` による印刷保護とモーションの自動平坦化に加え、`scripts/qa-overflow.mjs` で全スライドのはみ出し検知と PNG スクリーンショット出力を行います。
+- **i484 ハウス既定テーマ**: `theme/` は固定 16:9（`1280×720`）の骨格、12 種類のレイアウト、印刷保護 CSS に加え、i484 の「硬いナタデココ」＋紙面スライド文法を既定値として提供します。既定は白紙 `#FFFFFF` × インク `#121212` のモノクロ/インク、フラットマット、2px / 1px のマイクロ角丸、1px ヘアライン、セルフホスト書体（Source Han Sans JP Heavy / M PLUS Rounded 1c）です。
+- **デッキ単位の上書き**: 配色・書体・角丸は `style.css` の `--slide-*` 変数で上書きできます。色を使う場合も任意の和顔料 12 色（`--slide-pigment-*`）から意味のあるアクセントを最大 2 色まで選び、既定はモノクロ/インクのままにします。
+- **5 語彙のモーション**: ぐにっ（press）／すーっ（glide）／すとんっ（settle, overshoot <= 0.14）／かちっ（confirm）／ころっ（cascade, 30ms stagger）に曲線・時間を揃えつつ、Shiki Magic Move、View Transitions、空間カメラ（`CameraStage` / `CameraNode`）、`FocusList`、インライン SVG 描画アニメーションを活用できます。
+- **PDF 安定出力と Playwright 自動 QA**: `@media print` による印刷保護とモーションの自動平坦化に加え、`scripts/qa-overflow.mjs` で全スライドのはみ出し検知と PNG スクリーンショット出力を行います。`scripts/audit-slides.mjs` で装飾的な英語キッカー、配色コントラスト、禁止グラデーション/ガラス表現、旧モーション名を監査します。
 - **発表・日本語組版 UI 拡張**:
   - `F` キーまたは下部ナビバーから開ける **フォント・組版パネル**（Web / OS / ローカル書体の統合切替、字幅・太さグリッド、約物詰め `palt`、見出し・本文・コードの独立倍率調整、`style.css` への保存）
   - フォントパネルおよび Slidev 標準設定パネルの **ドラッグ移動**
@@ -32,15 +33,17 @@ npm install
 npx playwright-chromium install chromium
 ```
 
+既定テーマの書体は `theme/assets/fonts/` に同梱（SIL Open Font License 1.1）しており、テンプレートの表示・PDF 書き出しに外部フォント通信は不要です。
+
 ## 使い方
 
 ### 見本デッキのプレビュー
 
 ```bash
-# プレゼンモード見本
+# プレゼンモード見本（モノクロ/インク＋任意の顔料アクセント 1 色）
 npm run dev:pres
 
-# 配布資料（PDF）モード見本
+# 配布資料（PDF）モード見本（紙面セーフなモノクロ/インク）
 npm run dev:handout
 ```
 
@@ -56,9 +59,13 @@ npm run new -- my-talk --mode presentation
 npm run new -- q4-handout --mode handout
 ```
 
-### Playwright オーバーフロー検証
+### 静的監査・Playwright オーバーフロー検証
 
 ```bash
+# テーマとテンプレートの静的監査
+npm run audit
+
+# Playwright QA
 npm run qa:pres
 npm run qa:handout
 
@@ -86,8 +93,8 @@ node scripts/export-pdf.mjs --entry decks/my-talk/slides.md --out dist/my-talk.p
 
 ```text
 i484-slides/
-├── theme/                  # Slidev ローカルテーマ（12レイアウト・組版パネル・印刷保護・日本語UI）
-├── scripts/                # Playwright QA・PDF 書き出しラッパー・新規デッキ生成
+├── theme/                  # Slidev ローカルテーマ（ハウストークン・12レイアウト・セルフホスト書体・印刷保護・日本語UI）
+├── scripts/                # 静的監査・Playwright QA・PDF 書き出しラッパー・新規デッキ生成
 ├── template/
 │   ├── presentation/       # プレゼン用途の動作確認用見本
 │   └── handout/            # 配布資料（PDF）用途の動作確認用見本
@@ -102,4 +109,4 @@ i484-slides/
 
 ## ライセンス
 
-[MIT](./LICENSE)
+[MIT](./LICENSE)（同梱書体は SIL Open Font License 1.1、`theme/assets/fonts/README.md` 参照）

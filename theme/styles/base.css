@@ -35,10 +35,10 @@
 .slidev-layout h4 {
   font-family: var(--slide-font-display);
   line-height: var(--slide-leading-heading);
-  letter-spacing: -0.015em;
+  letter-spacing: -0.01em;
   color: var(--slide-fg);
   margin: 0;
-  font-weight: var(--slide-weight-display, 700);
+  font-weight: var(--slide-weight-display, 900);
 }
 
 .slidev-layout h1 {
@@ -65,7 +65,7 @@
 }
 
 .slidev-layout strong {
-  font-weight: 700;
+  font-weight: var(--slide-weight-bold, 700);
   color: var(--slide-fg);
 }
 
@@ -105,7 +105,7 @@
 .slidev-layout blockquote {
   margin: 0.6em 0;
   padding: 0.75em 1.1em;
-  border-left: 4px solid var(--slide-accent);
+  border-left: 1px solid var(--slide-accent);
   background: var(--slide-surface-subtle);
   border-radius: 0 var(--slide-radius-sm) var(--slide-radius-sm) 0;
   color: var(--slide-fg);
@@ -114,7 +114,7 @@
 /* Code & Shiki */
 .slidev-layout code {
   font-family: var(--slide-font-mono);
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: var(--slide-font-variant-numeric, tabular-nums);
 }
 
 .slidev-layout :not(pre) > code {
@@ -192,12 +192,12 @@
 }
 
 .i484-kicker {
-  font-family: var(--slide-font-mono);
+  font-family: var(--slide-font-sans);
   font-size: var(--slide-text-xs);
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--slide-accent);
+  font-weight: var(--slide-weight-bold, 700);
+  letter-spacing: 0.02em;
+  text-transform: none;
+  color: var(--slide-fg-muted);
   margin-bottom: 6px;
   display: inline-block;
 }
@@ -222,7 +222,7 @@
   font-size: var(--slide-text-xs);
   color: var(--slide-fg-muted);
   font-family: var(--slide-font-mono);
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: var(--slide-font-variant-numeric, tabular-nums);
 }
 
 /* Utility classes for decks */
@@ -236,7 +236,7 @@
 
 .i484-mono {
   font-family: var(--slide-font-mono);
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: var(--slide-font-variant-numeric, tabular-nums);
 }
 
 .i484-surface {
@@ -254,19 +254,17 @@
   border-radius: var(--slide-radius-sm);
   font-family: var(--slide-font-mono);
   font-size: var(--slide-text-xs);
-  font-weight: 600;
-  background: var(--slide-accent-soft);
-  color: var(--slide-accent);
-  border: 1px solid color-mix(in srgb, var(--slide-accent) 28%, transparent);
+  font-weight: var(--slide-weight-bold, 700);
+  background: var(--slide-surface-subtle);
+  color: var(--slide-fg);
+  border: 1px solid var(--slide-border-strong);
 }
 
 /* Slidev native laser pointer size customization */
 .laser-pointer {
   width: var(--i484-laser-size, 10px) !important;
   height: var(--i484-laser-size, 10px) !important;
-  box-shadow:
-    0 0 calc(var(--i484-laser-size, 10px) * 1.4) rgba(255, 0, 0, 0.9),
-    0 0 calc(var(--i484-laser-size, 10px) * 3) rgba(255, 0, 0, 0.5) !important;
+  box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.35) !important;
 }
 
 /* Draggable handle injected into Slidev native popovers */
@@ -278,7 +276,7 @@
   padding: 4px 12px 6px;
   margin-bottom: 4px;
   border-bottom: 1px solid rgba(128, 128, 128, 0.16);
-  font-family: "Hiragino Kaku Gothic ProN", "IBM Plex Sans JP", sans-serif;
+  font-family: var(--slide-font-sans);
   font-size: 11px;
   opacity: 0.72;
   cursor: grab;
@@ -295,7 +293,7 @@
   color: inherit;
   font-size: 10px;
   padding: 1px 6px;
-  border-radius: 3px;
+  border-radius: var(--slide-radius-sm);
   cursor: pointer;
 }
 
@@ -310,7 +308,7 @@
   justify-content: space-between;
   gap: 10px;
   padding: 4px 0;
-  font-family: "Hiragino Kaku Gothic ProN", "IBM Plex Sans JP", sans-serif;
+  font-family: var(--slide-font-sans);
   font-size: 12.5px;
 }
 
@@ -327,9 +325,8 @@
 
 .i484-laser-size-dot {
   display: inline-block;
-  border-radius: 9999px;
-  background: radial-gradient(circle, #ff4040 0%, #e00 60%, rgba(255, 0, 0, 0.35) 100%);
-  box-shadow: 0 0 6px rgba(255, 0, 0, 0.65);
+  border-radius: 50%;
+  background: var(--slide-laser-color);
   flex-shrink: 0;
 }
 
@@ -342,6 +339,6 @@
   min-width: 30px;
   text-align: right;
   font-size: 11px;
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: var(--slide-font-variant-numeric, tabular-nums);
   opacity: 0.7;
 }

@@ -28,7 +28,9 @@
     "qa:handout": "node scripts/qa-overflow.mjs --entry template/handout/slides.md --out .qa-output/handout",
     "export:pres": "node scripts/export-pdf.mjs --entry template/presentation/slides.md --out dist/presentation.pdf --mode presentation",
     "export:handout": "node scripts/export-pdf.mjs --entry template/handout/slides.md --out dist/handout.pdf --mode handout",
-    "new": "node scripts/create-deck.mjs"
+    "new": "node scripts/create-deck.mjs",
+    "audit": "node scripts/audit-slides.mjs",
+    "qa": "npm run audit && npm run qa:pres && npm run qa:handout"
   },
   "dependencies": {
     "@slidev/cli": "^52.0.0",

@@ -9,9 +9,10 @@ A [Slidev](https://sli.dev/)-based HTML slide foundation and Agent Skill reposit
 
 ## Highlights
 
-- **Design-Agnostic 16:9 Foundation**: `theme/` defines a fixed `1280×720` frame, 12 layouts, and print-safe CSS without locking you into a single color palette or font family. Each deck configures its own tokens via `slides.md` (`fonts:`) and `style.css` (`--slide-*` CSS variables).
-- **Next-Key Motion Vocabulary**: Combine Shiki Magic Move, View Transitions, spatial camera pan/zoom (`CameraStage` / `CameraNode`), `FocusList`, and inline SVG draw/reveal animations (`.i484-draw-line` / `.i484-reveal-scale`).
-- **Print-Stable PDF & Playwright Overflow QA**: `@media print` automatically flattens spatial cameras and dimmed states for crisp PDF output, while `scripts/qa-overflow.mjs` verifies zero layout overflow across all slides and exports per-slide PNGs.
+- **i484 House Default Theme**: `theme/` provides a fixed `1280×720` frame, 12 layouts, print-safe CSS, and the i484 "hard nata de coco" + paper slide grammar by default: white paper `#FFFFFF` × ink `#121212` monochrome, flat matte surfaces, 2px / 1px micro-radius, 1px hairlines, and self-hosted house fonts (Source Han Sans JP Heavy / M PLUS Rounded 1c).
+- **Deck-Level Overrides**: Each deck can override `--slide-*` variables in `style.css`. When color is needed, pick at most 2 optional Japanese matte pigments (`--slide-pigment-*`) by meaning; the default stays monochrome/ink.
+- **5-Vocabulary Motion**: Align curves and timings to ぐにっ (press), すーっ (glide), すとんっ (settle, overshoot <= 0.14), かちっ (confirm), and ころっ (cascade, 30ms stagger), while keeping Shiki Magic Move, View Transitions, spatial camera (`CameraStage` / `CameraNode`), `FocusList`, and inline SVG draw/reveal animations.
+- **Print-Stable PDF & Automated QA**: `@media print` flattens spatial cameras, dimmed states, and motion for crisp PDF output. `scripts/qa-overflow.mjs` verifies zero layout overflow across all slides and exports per-slide PNGs; `scripts/audit-slides.mjs` statically audits decorative English kickers, palette contrast, banned gradients/glass, and old motion names.
 - **Built-In Typography & Presentation UX**:
   - **Font & Typography Studio (`F`)**: Unified picker for Web, OS, and local fonts (macOS / Windows / Linux), width & weight grid, Japanese `palt` toggle, independent heading/body/code scale sliders, and one-click save back to `style.css`.
   - **Draggable Popovers**: Drag both the Font Studio and Slidev's native settings popovers away from slide content while previewing.
@@ -32,15 +33,17 @@ npm install
 npx playwright-chromium install chromium
 ```
 
+The house fonts are self-hosted in `theme/assets/fonts/` (SIL Open Font License 1.1), so the default templates and PDF export require no external font requests.
+
 ## Quick Start
 
 ### Preview Sample Decks
 
 ```bash
-# Presentation mode sample
+# Presentation mode sample (monochrome/ink + one optional pigment accent)
 npm run dev:pres
 
-# Handout (PDF) mode sample
+# Handout (PDF) mode sample (paper-safe monochrome/ink)
 npm run dev:handout
 ```
 
@@ -53,9 +56,13 @@ npm run new -- my-talk --mode presentation
 npm run new -- q4-handout --mode handout
 ```
 
-### Run Playwright Overflow QA
+### Static Audit & Playwright Overflow QA
 
 ```bash
+# Static audit of theme and templates
+npm run audit
+
+# Playwright QA
 npm run qa:pres
 npm run qa:handout
 
@@ -81,8 +88,8 @@ node scripts/export-pdf.mjs --entry decks/my-talk/slides.md --out dist/my-talk.p
 
 ```text
 i484-slides/
-├── theme/                  # Local Slidev theme (12 layouts, Font Studio, print CSS, locale UI)
-├── scripts/                # Playwright QA, PDF export wrapper, deck scaffolding
+├── theme/                  # Local Slidev theme (house tokens, 12 layouts, self-hosted fonts, print CSS, locale UI)
+├── scripts/                # Static audit, Playwright QA, PDF export wrapper, deck scaffolding
 ├── template/
 │   ├── presentation/       # Presentation mode sample deck
 │   └── handout/            # Handout (PDF) mode sample deck
@@ -97,4 +104,4 @@ This repository is built for personal use and released under the MIT License. Yo
 
 ## License
 
-[MIT](./LICENSE)
+[MIT](./LICENSE) (bundled fonts are under the SIL Open Font License 1.1; see `theme/assets/fonts/README.md`)
