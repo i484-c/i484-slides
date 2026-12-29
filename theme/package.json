@@ -7,7 +7,7 @@
   "description": "i484 house 16:9 Slidev theme (monochrome/paper, self-hosted fonts, 5-vocabulary motion) with Japanese typography studio and print-stable PDF styles.",
   "repository": {
     "type": "git",
-    "url": "https://github.com/i484-c/i484-slides.git",
+    "url": "https://github.com/i484patch/i484-slides.git",
     "directory": "theme"
   },
   "keywords": [
