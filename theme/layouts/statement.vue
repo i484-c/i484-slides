@@ -1,6 +1,7 @@
 <script setup lang="ts">
 defineProps<{
   kicker?: string
+  mark?: string | number
   align?: 'left' | 'center'
   tone?: 'default' | 'invert'
   footer?: string
@@ -13,17 +14,18 @@ defineProps<{
     class="slidev-layout i484-statement"
     :class="[align === 'center' ? 'is-center' : 'is-left', { 'i484-tone-invert': tone === 'invert' }]"
   >
+    <div class="i484-keyline" aria-hidden="true" />
+    <div v-if="mark !== undefined" class="i484-watermark" aria-hidden="true">{{ mark }}</div>
+
     <div class="i484-statement-body">
       <div v-if="kicker" class="i484-kicker">{{ kicker }}</div>
+      <div class="i484-statement-rule" aria-hidden="true" />
       <div class="i484-statement-slot">
         <slot />
       </div>
     </div>
 
-    <footer v-if="!hideFooter" class="i484-frame-footer">
-      <span>{{ footer ?? $slidev?.configs?.title ?? '' }}</span>
-      <span>{{ String($page ?? '').padStart(2, '0') }} / {{ String($slidev?.nav?.total ?? '').padStart(2, '0') }}</span>
-    </footer>
+    <SlideFooter v-if="!hideFooter" :footer="footer" />
   </div>
 </template>
 
@@ -33,11 +35,13 @@ defineProps<{
 }
 
 .i484-statement-body {
+  position: relative;
+  z-index: 1;
   flex: 1 1 auto;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  padding-inline: 16px;
+  padding-inline: 12px;
 }
 
 .i484-statement.is-center .i484-statement-body {
@@ -45,12 +49,19 @@ defineProps<{
   text-align: center;
 }
 
+.i484-statement-rule {
+  width: 48px;
+  height: 2px;
+  background: var(--slide-accent);
+  margin-bottom: 20px;
+}
+
 .i484-statement-slot :deep(h1),
 .i484-statement-slot :deep(h2) {
   font-size: 56px;
-  line-height: 1.22;
+  line-height: 1.18;
   letter-spacing: -0.025em;
-  max-width: 20ch;
+  max-width: 19ch;
   margin-bottom: 18px;
 }
 
@@ -60,9 +71,10 @@ defineProps<{
 }
 
 .i484-statement-slot :deep(p) {
-  font-size: 24px;
+  font-size: 22px;
   color: var(--slide-fg-muted);
   max-width: 44ch;
+  line-height: 1.55;
 }
 
 .i484-statement.is-center .i484-statement-slot :deep(p) {

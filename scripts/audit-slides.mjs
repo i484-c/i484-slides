@@ -16,10 +16,15 @@ import process from 'node:process'
 
 const ROOT = path.resolve(import.meta.dirname, '..')
 const issues = []
+const warnings = []
 const notes = []
 
 function fail(message) {
   issues.push(message)
+}
+
+function warn(message) {
+  warnings.push(message)
 }
 
 async function read(rel) {
@@ -79,8 +84,19 @@ function contrast(a, b) {
   return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05)
 }
 
+async function discoverTemplates() {
+  const entries = await fs.readdir(path.join(ROOT, 'template'), { withFileTypes: true })
+  const out = []
+  for (const entry of entries) {
+    if (!entry.isDirectory()) continue
+    const rel = `template/${entry.name}/slides.md`
+    if (await exists(rel)) out.push(rel)
+  }
+  return out.sort()
+}
+
 async function auditTemplates() {
-  const templates = ['template/presentation/slides.md', 'template/handout/slides.md']
+  const templates = await discoverTemplates()
   const allCapsKicker = /(?:^|\s|["'`])[0-9]{0,2}\s*[\/\-]?\s*[A-Z][A-Z0-9&().'/ -]{2,}(?:\s|$|["'`])/u
   const asciiKicker = /^[\x20-\x7E]+$/
 
@@ -90,10 +106,18 @@ async function auditTemplates() {
     lines.forEach((line, idx) => {
       const lineNo = idx + 1
       const kickerMatch = line.match(/^\s*kicker:\s*(.+?)\s*$/)
+      const titleMatch = line.match(/^\s*title:\s*(.+?)\s*$/)
       const spanMatch = line.match(/class="i484-kicker"[^>]*>([^<]+)</)
       const labelMatch = line.match(/<MetricCard[^>]*\blabel="([^"]+)"/)
       const badgeMatch = line.match(/badge:\s*'([^']+)'/) || line.match(/badge:\s*"([^"]+)"/)
       const tagMatch = line.match(/<CameraNode[^>]*\btag="([^"]+)"/)
+
+      if (titleMatch?.[1]) {
+        const cleanTitle = titleMatch[1].trim().replace(/^["']|["']$/g, '')
+        if (/[。！!]$/.test(cleanTitle)) {
+          warn(`${file}:${lineNo} ad-copy / sentence-ending title: "${cleanTitle}" (prefer concise factual noun phrase)`)
+        }
+      }
 
       const candidates = [
         ['kicker', kickerMatch?.[1]],
@@ -118,7 +142,7 @@ async function auditTemplates() {
       fail(`${file} still has a frontmatter fonts block; house fonts are self-hosted in theme/styles/fonts.css`)
     }
   }
-  notes.push(`audited ${templates.length} template decks for decorative English kickers and external fonts`)
+  notes.push(`audited ${templates.length} template decks (${templates.map((t) => t.split('/')[1]).join(', ')})`)
 }
 
 async function auditPalette() {
@@ -305,6 +329,10 @@ async function main() {
 
   console.log('[audit-slides] PASS')
   for (const note of notes) console.log(`  - ${note}`)
+  if (warnings.length > 0) {
+    console.log(`[audit-slides] WARNINGS (${warnings.length}):`)
+    for (const w of warnings) console.log(`  ! ${w}`)
+  }
 }
 
 main().catch((err) => {

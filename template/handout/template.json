@@ -1,0 +1,6 @@
+{
+  "name": "handout",
+  "mode": "handout",
+  "description": "16:9 配布資料（静止・印刷安定PDF向け）",
+  "recommendedSlides": "5-12"
+}

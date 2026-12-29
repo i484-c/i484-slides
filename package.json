@@ -22,15 +22,17 @@
   "scripts": {
     "dev:pres": "slidev template/presentation/slides.md --open",
     "dev:handout": "slidev template/handout/slides.md --open",
+    "dev:briefing": "slidev template/research-briefing/slides.md --open",
     "build:pres": "slidev build template/presentation/slides.md --out ../../dist/presentation",
     "build:handout": "slidev build template/handout/slides.md --out ../../dist/handout",
     "qa:pres": "node scripts/qa-overflow.mjs --entry template/presentation/slides.md --out .qa-output/presentation",
     "qa:handout": "node scripts/qa-overflow.mjs --entry template/handout/slides.md --out .qa-output/handout",
+    "qa:briefing": "node scripts/qa-overflow.mjs --entry template/research-briefing/slides.md --out .qa-output/research-briefing",
     "export:pres": "node scripts/export-pdf.mjs --entry template/presentation/slides.md --out dist/presentation.pdf --mode presentation",
     "export:handout": "node scripts/export-pdf.mjs --entry template/handout/slides.md --out dist/handout.pdf --mode handout",
     "new": "node scripts/create-deck.mjs",
     "audit": "node scripts/audit-slides.mjs",
-    "qa": "npm run audit && npm run qa:pres && npm run qa:handout"
+    "qa": "npm run audit && npm run qa:pres && npm run qa:handout && npm run qa:briefing"
   },
   "dependencies": {
     "@slidev/cli": "^52.0.0",

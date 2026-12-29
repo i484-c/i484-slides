@@ -51,10 +51,15 @@
     opacity: 1 !important;
   }
 
-  /* Flatten ころっ cascade so every item prints in final state */
-  .i484-motion-koro > * {
+  /* Flatten ころっ cascade and stepped layouts so every item prints in final state */
+  .i484-motion-koro > *,
+  .i484-step-hidden {
     opacity: 1 !important;
     transform: none !important;
+  }
+
+  .i484-bar-fill {
+    transform: scaleX(1) !important;
   }
 
   /* Flatten i484-svg-art slots for crisp print / PDF handouts */

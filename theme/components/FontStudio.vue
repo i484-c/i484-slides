@@ -155,11 +155,38 @@ const WEIGHT_NAMES: Array<[RegExp, string, number]> = [
   [/[-_\s]?(Bold|W7)\b/i, 'Bold', 700],
 ]
 
+interface PigmentOption {
+  id: string
+  name: string
+  hex: string
+  ink: string
+  token?: string
+  note?: string
+}
+
+const PIGMENT_OPTIONS: PigmentOption[] = [
+  { id: 'ink', name: '墨（無彩色）', hex: '#121212', ink: '#ffffff', note: '既定モノクロ' },
+  { id: 'shu', name: '朱', hex: '#c23b2b', ink: '#ffffff', token: 'var(--slide-pigment-shu, #c23b2b)' },
+  { id: 'koubai', name: '紅梅', hex: '#d13267', ink: '#ffffff', token: 'var(--slide-pigment-koubai, #d13267)' },
+  { id: 'kaki', name: '柿', hex: '#b8542c', ink: '#ffffff', token: 'var(--slide-pigment-kaki, #b8542c)' },
+  { id: 'oudo', name: '黄土', hex: '#d6941e', ink: '#161616', token: 'var(--slide-pigment-oudo, #d6941e)', note: '墨文字' },
+  { id: 'kihada', name: '黄蘗', hex: '#dfdf24', ink: '#161616', token: 'var(--slide-pigment-kihada, #dfdf24)', note: '墨文字' },
+  { id: 'wakakusa', name: '若草', hex: '#537d25', ink: '#ffffff', token: 'var(--slide-pigment-wakakusa, #537d25)' },
+  { id: 'fukamidori', name: '深緑', hex: '#22734e', ink: '#ffffff', token: 'var(--slide-pigment-fukamidori, #22734e)' },
+  { id: 'seiji', name: '青磁', hex: '#1f7578', ink: '#ffffff', token: 'var(--slide-pigment-seiji, #1f7578)' },
+  { id: 'asagi', name: '浅葱', hex: '#2c749e', ink: '#ffffff', token: 'var(--slide-pigment-asagi, #2c749e)' },
+  { id: 'ai', name: '藍', hex: '#255091', ink: '#ffffff', token: 'var(--slide-pigment-ai, #255091)' },
+  { id: 'fujizumi', name: '藤墨', hex: '#5f518a', ink: '#ffffff', token: 'var(--slide-pigment-fujizumi, #5f518a)' },
+  { id: 'haicha', name: '灰茶', hex: '#6b6054', ink: '#ffffff', token: 'var(--slide-pigment-haicha, #6b6054)' },
+]
+
 const props = defineProps<{
   open: boolean
 }>()
 
-const activeTab = ref<'preset' | 'detail'>('preset')
+const activeTab = ref<'preset' | 'detail' | 'color'>('preset')
+const selectedPigmentId = ref<string | null>(null)
+const selectedPigment = computed(() => PIGMENT_OPTIONS.find((p) => p.id === selectedPigmentId.value) ?? null)
 const openPicker = ref<'display' | 'sans' | 'mono' | null>(null)
 const sourceFilter = ref<SourceFilter>('all')
 const pickerSearch = ref('')
@@ -449,8 +476,16 @@ function applyLivePreview() {
     scaleRules.push(`.slidev-layout pre, .slidev-layout :not(pre) > code, .slidev-layout .i484-mono, .slidev-layout .i484-frame-footer { zoom: ${monoScale.value}; }`)
   }
 
+  const colorVars = selectedPigment.value
+    ? `
+      --slide-accent: ${selectedPigment.value.token ?? selectedPigment.value.hex} !important;
+      --slide-accent-soft: color-mix(in srgb, ${selectedPigment.value.hex} 8%, var(--slide-surface)) !important;
+      --slide-accent-contrast: ${selectedPigment.value.ink} !important;
+    `
+    : ''
+
   styleEl.textContent = `
-    :root {
+    :root, html.dark {
       --slide-font-display: ${displayFont.value} !important;
       --slide-font-sans: ${sansFont.value} !important;
       --slide-font-mono: ${monoFont.value} !important;
@@ -462,6 +497,7 @@ function applyLivePreview() {
       --slide-text-base: ${Math.round(22 * bodyScale.value)}px !important;
       --slide-text-sm: ${Math.round(17 * bodyScale.value)}px !important;
       --slide-text-xs: ${Math.round(14 * monoScale.value)}px !important;
+      ${colorVars}
     }
     .slidev-layout {
       font-weight: var(--slide-weight-sans) !important;
@@ -486,6 +522,12 @@ function applyPreset(preset: FontPreset) {
   statusMsg.value = `適用中：${preset.name}`
 }
 
+function applyPigment(p: PigmentOption) {
+  selectedPigmentId.value = p.id
+  applyLivePreview()
+  statusMsg.value = `配色：${p.name} (${p.hex.toUpperCase()})`
+}
+
 function resetPreview() {
   const styleEl = document.getElementById('i484-live-font-style')
   if (styleEl) styleEl.remove()
@@ -498,6 +540,7 @@ function resetPreview() {
   displayWeight.value = 900
   sansWeight.value = 400
   paltEnabled.value = true
+  selectedPigmentId.value = null
   statusMsg.value = '元に戻しました'
 }
 
@@ -520,6 +563,9 @@ async function saveToDeck() {
         headingScale: headingScale.value,
         bodyScale: bodyScale.value,
         monoScale: monoScale.value,
+        accent: selectedPigment.value ? (selectedPigment.value.token ?? selectedPigment.value.hex) : undefined,
+        accentHex: selectedPigment.value?.hex,
+        accentContrast: selectedPigment.value?.ink,
       }),
     })
     const data = await res.json()
@@ -535,7 +581,7 @@ async function saveToDeck() {
   }
 }
 
-watch([displayFont, sansFont, monoFont, displayWeight, sansWeight, paltEnabled, headingScale, bodyScale, monoScale], () => {
+watch([displayFont, sansFont, monoFont, displayWeight, sansWeight, paltEnabled, headingScale, bodyScale, monoScale, selectedPigmentId], () => {
   if (props.open) applyLivePreview()
 })
 
@@ -565,8 +611,42 @@ watch(() => props.open, async (isOpen) => {
 <template>
   <div class="i484-font-popover text-sm select-none flex flex-col gap-2 px-4 py-1">
     <div class="i484-seg">
-      <button type="button" :class="{ 'is-on': activeTab === 'preset' }" @click="activeTab = 'preset'">組み合わせ</button>
+      <button type="button" :class="{ 'is-on': activeTab === 'preset' }" @click="activeTab = 'preset'">書体セット</button>
       <button type="button" :class="{ 'is-on': activeTab === 'detail' }" @click="activeTab = 'detail'">個別・組版</button>
+      <button type="button" :class="{ 'is-on': activeTab === 'color' }" @click="activeTab = 'color'">配色</button>
+    </div>
+
+    <!-- Tab 3: i484 12 Japanese matte pigments + ink monochrome -->
+    <div v-if="activeTab === 'color'" class="flex flex-col gap-2">
+      <button
+        type="button"
+        class="i484-row-btn"
+        :class="{ 'is-pigment-selected': selectedPigmentId === 'ink' }"
+        @click="applyPigment(PIGMENT_OPTIONS[0])"
+      >
+        <span class="flex items-center gap-2">
+          <span class="i484-swatch-dot" style="background: #121212" />
+          <span class="font-bold">墨（無彩色）</span>
+        </span>
+        <span class="opacity-60 text-xs">既定モノクロ</span>
+      </button>
+
+      <div class="i484-pigment-grid">
+        <button
+          v-for="p in PIGMENT_OPTIONS.slice(1)"
+          :key="p.id"
+          type="button"
+          class="i484-pigment-btn"
+          :class="{ 'is-selected': selectedPigmentId === p.id }"
+          @click="applyPigment(p)"
+        >
+          <span class="i484-pigment-bar" :style="{ background: p.hex }" />
+          <span class="i484-pigment-meta">
+            <span class="i484-pigment-name">{{ p.name }}</span>
+            <span class="i484-pigment-hex">{{ p.note ?? p.hex.toUpperCase() }}</span>
+          </span>
+        </button>
+      </div>
     </div>
 
     <!-- Tab 1: Presets (rendered in their real display fonts) -->
@@ -848,11 +928,78 @@ watch(() => props.open, async (isOpen) => {
 
 .i484-seg {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: 2px;
   padding: 2px;
   border-radius: var(--slide-radius, 2px);
   background: rgba(128, 128, 128, 0.12);
+}
+
+.i484-swatch-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 1px;
+  border: 1px solid rgba(128, 128, 128, 0.35);
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.i484-pigment-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.i484-pigment-btn {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  border: 1px solid rgba(128, 128, 128, 0.28);
+  border-radius: 2px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  overflow: hidden;
+  text-align: left;
+  transition: border-color 140ms ease, transform 90ms ease;
+}
+
+.i484-pigment-btn:hover {
+  border-color: currentColor;
+}
+
+.i484-pigment-btn:active {
+  transform: scale(0.98);
+}
+
+.i484-pigment-btn.is-selected {
+  border-color: currentColor;
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+
+.i484-pigment-bar {
+  display: block;
+  width: 100%;
+  height: 18px;
+}
+
+.i484-pigment-meta {
+  display: flex;
+  flex-direction: column;
+  padding: 4px 6px 5px;
+  gap: 1px;
+}
+
+.i484-pigment-name {
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.i484-pigment-hex {
+  font-size: 9.5px;
+  opacity: 0.62;
+  font-variant-numeric: tabular-nums;
 }
 
 .i484-seg button {

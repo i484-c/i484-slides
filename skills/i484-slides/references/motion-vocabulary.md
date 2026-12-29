@@ -43,6 +43,10 @@
 - 最初のストップまたは最終ストップを `id: 'overview', x: 0, y: 0, scale: 1` にすると、各ノードへパン＆ズームした後に全体俯瞰へ戻れる（カメラは すーっ glide）。
 - **PDF 平坦化**：`@media print` では `.i484-camera-world` が自動的に `translate(0,0) scale(1)` へリセットされ、全ノードがフルコントラストで 1 枚の俯瞰図として出力される。
 
+### ステップ展開レイアウト（`step: true`）と `<DataBar>`
+- `index-split` / `ledger` / `comparison` / `matrix` / `timeline` に `step: true` を付けると、クリックごとに **すーっ / すとんっ / かちっ** で段階表示される（`handout` や `@media print` では自動で全要素が最終状態に平坦化）。
+- `<DataBar>` は既定で **すーっ＋ころっ（30ms 連鎖）** で横棒が左から伸長する（`animate: false` で無効化可、`@media print` では即時 100% 表示）。
+
 ### 2D 構造とフォーカス（本編と深掘りの関係を見せる）
 - **2D 構造遷移**：
   - 本編（章の横移動）：`transition: slide-left`

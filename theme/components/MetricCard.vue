@@ -23,10 +23,10 @@ defineProps<{
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding: 20px 22px;
+  padding: 18px 20px;
   background: var(--slide-surface);
   border: 1px solid var(--slide-border);
-  border-top: 1px solid var(--slide-border-strong);
+  border-top: 2px solid var(--slide-fg);
   border-radius: var(--slide-radius);
   min-width: 0;
 }
@@ -45,10 +45,12 @@ defineProps<{
 }
 
 .i484-metric-value {
-  font-family: var(--slide-font-display);
+  font-family: var(--slide-font-mono);
+  font-variant-numeric: var(--slide-font-variant-numeric, tabular-nums);
   font-size: 38px;
   font-weight: var(--slide-weight-display, 900);
-  line-height: 1.1;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
   color: var(--slide-fg);
 }
 

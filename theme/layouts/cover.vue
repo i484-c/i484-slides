@@ -4,19 +4,23 @@ defineProps<{
   author?: string
   date?: string
   meta?: string
+  mark?: string | number
   align?: 'left' | 'center'
 }>()
 </script>
 
 <template>
   <div class="slidev-layout i484-cover" :class="align === 'center' ? 'is-center' : 'is-left'">
-    <div class="i484-cover-accent" aria-hidden="true" />
+    <div class="i484-cover-accent i484-keyline" aria-hidden="true" />
+    <div v-if="mark !== undefined" class="i484-watermark i484-cover-mark" aria-hidden="true">{{ mark }}</div>
+
     <div class="i484-cover-inner">
       <div v-if="kicker" class="i484-kicker">{{ kicker }}</div>
       <div class="i484-cover-content">
         <slot />
       </div>
     </div>
+
     <footer v-if="(author || $frontmatter?.author) || date || meta" class="i484-cover-meta">
       <span v-if="author || $frontmatter?.author" class="i484-cover-author">{{ author ?? $frontmatter?.author }}</span>
       <span v-if="date" class="i484-mono i484-muted">{{ date }}</span>
@@ -31,13 +35,10 @@ defineProps<{
   padding: 64px 76px;
 }
 
-.i484-cover-accent {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 1px;
-  background: var(--slide-accent);
+.i484-cover-inner,
+.i484-cover-meta {
+  position: relative;
+  z-index: 1;
 }
 
 .i484-cover-inner {
@@ -54,11 +55,11 @@ defineProps<{
 }
 
 .i484-cover-content :deep(h1) {
-  font-size: 58px;
-  line-height: 1.14;
-  letter-spacing: -0.025em;
-  margin-bottom: 18px;
-  max-width: 15em;
+  font-size: 68px;
+  line-height: 1.06;
+  letter-spacing: -0.035em;
+  margin-bottom: 20px;
+  max-width: 14em;
 }
 
 .i484-cover.is-center .i484-cover-content :deep(h1) {
@@ -66,22 +67,27 @@ defineProps<{
 }
 
 .i484-cover-content :deep(p) {
-  font-size: 24px;
+  font-size: 22px;
   color: var(--slide-fg-muted);
-  max-width: 44ch;
-  line-height: 1.5;
+  max-width: 42ch;
+  line-height: 1.55;
 }
 
 .i484-cover.is-center .i484-cover-content :deep(p) {
   margin-inline: auto;
 }
 
+.i484-cover-mark {
+  font-size: 340px;
+  padding: 0 28px 72px 0;
+}
+
 .i484-cover-meta {
   display: flex;
   align-items: center;
   gap: 24px;
-  padding-top: 20px;
-  border-top: 1px solid var(--slide-border);
+  padding-top: 18px;
+  border-top: 1px solid var(--slide-border-strong);
   font-size: var(--slide-text-sm);
 }
 
@@ -90,7 +96,7 @@ defineProps<{
 }
 
 .i484-cover-author {
-  font-weight: 600;
+  font-weight: 700;
   color: var(--slide-fg);
 }
 </style>

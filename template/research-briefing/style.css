@@ -1,0 +1,20 @@
+/*
+ * i484-slides Research Briefing Template
+ * --------------------------------------
+ * House paper + ink base with a single calm pigment accent (深緑 fukamidori).
+ * Layout structure, keylines, tables, and grids are provided by theme/.
+ */
+
+:root,
+html.dark {
+  --slide-bg: #ffffff;
+  --slide-surface: #ffffff;
+  --slide-surface-subtle: #f7f7f7;
+  --slide-fg: #121212;
+  --slide-fg-muted: #595959;
+  --slide-accent: var(--slide-pigment-fukamidori, #22734e);
+  --slide-accent-soft: color-mix(in srgb, var(--slide-accent) 7%, var(--slide-surface));
+  --slide-accent-contrast: #ffffff;
+  --slide-border: #e5e5e5;
+  --slide-border-strong: #d4d4d4;
+}

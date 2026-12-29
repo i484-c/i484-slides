@@ -2,62 +2,67 @@
 import { computed } from 'vue'
 
 const props = withDefaults(defineProps<{
+  number?: string | number
   kicker?: string
   title?: string
   subtitle?: string
   ratio?: '1-1' | '3-2' | '2-3'
+  divider?: boolean
   footer?: string
   hideFooter?: boolean
 }>(), {
   ratio: '1-1',
+  divider: true,
 })
 
-const gridClass = computed(() => `ratio-${props.ratio}`)
+const gridClass = computed(() => [`ratio-${props.ratio}`, { 'has-divider': props.divider }])
 </script>
 
 <template>
   <div class="slidev-layout i484-two-cols">
-    <header v-if="kicker || title || $frontmatter?.title || subtitle" class="i484-frame-header">
+    <div class="i484-keyline" aria-hidden="true" />
+
+    <header v-if="number !== undefined || kicker || title || $frontmatter?.title || subtitle" class="i484-frame-header">
       <div class="i484-header-main">
-        <div v-if="kicker" class="i484-kicker">{{ kicker }}</div>
+        <span v-if="number !== undefined" class="i484-header-num">{{ String(number).padStart(2, '0') }}</span>
+        <span v-if="kicker" class="i484-kicker">{{ kicker }}</span>
         <h2 v-if="title || $frontmatter?.title">{{ title ?? $frontmatter?.title }}</h2>
       </div>
       <p v-if="subtitle" class="i484-header-sub">{{ subtitle }}</p>
     </header>
 
     <main class="i484-frame-body i484-cols-grid" :class="gridClass">
-      <div class="i484-col">
+      <div class="i484-col i484-col-left">
         <slot />
       </div>
-      <div class="i484-col">
+      <div class="i484-col i484-col-right">
         <slot name="right" />
       </div>
     </main>
 
-    <footer v-if="!hideFooter" class="i484-frame-footer">
-      <span>{{ footer ?? $slidev?.configs?.title ?? '' }}</span>
-      <span>{{ String($page ?? '').padStart(2, '0') }} / {{ String($slidev?.nav?.total ?? '').padStart(2, '0') }}</span>
-    </footer>
+    <SlideFooter v-if="!hideFooter" :footer="footer" />
   </div>
 </template>
 
 <style scoped>
-.i484-header-main h2 {
-  margin-bottom: 0;
-}
-
-.i484-header-sub {
-  font-size: var(--slide-text-sm);
-  color: var(--slide-fg-muted);
-  margin: 0;
-  text-align: right;
-  max-width: 36ch;
-}
-
 .i484-cols-grid {
   display: grid;
   gap: 36px;
   align-items: start;
+}
+
+.i484-cols-grid.has-divider {
+  gap: 0;
+}
+
+.i484-cols-grid.has-divider .i484-col-left {
+  padding-right: 28px;
+}
+
+.i484-cols-grid.has-divider .i484-col-right {
+  padding-left: 28px;
+  border-left: 1px solid var(--slide-border-strong);
+  height: 100%;
 }
 
 .i484-cols-grid.ratio-1-1 {

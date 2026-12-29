@@ -19,20 +19,29 @@ withDefaults(defineProps<{
 <style scoped>
 .i484-callout {
   padding: 14px 18px;
-  border-radius: 0 var(--slide-radius) var(--slide-radius) 0;
-  border-left: 1px solid var(--slide-accent);
-  background: var(--slide-accent-soft);
+  border-radius: var(--slide-radius);
+  border: 1px solid var(--slide-border-strong);
+  background: var(--slide-surface-subtle);
   font-size: var(--slide-text-sm);
   line-height: 1.5;
 }
 
+.i484-callout.tone-accent {
+  border-color: var(--slide-fg);
+  background: var(--slide-surface);
+}
+
+.i484-callout.tone-accent .i484-callout-title {
+  color: var(--slide-accent);
+}
+
 .i484-callout.tone-neutral {
-  border-left-color: var(--slide-border-strong);
+  border-color: var(--slide-border);
   background: var(--slide-surface-subtle);
 }
 
 .i484-callout.tone-warning {
-  border-left-color: var(--slide-warning);
+  border-color: var(--slide-warning);
   background: color-mix(in srgb, var(--slide-warning) 8%, var(--slide-surface));
 }
 

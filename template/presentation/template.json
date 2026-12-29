@@ -1,0 +1,6 @@
+{
+  "name": "presentation",
+  "mode": "presentation",
+  "description": "標準プレゼンテーション（5語彙モーション・空間カメラ・Magic Move対応）",
+  "recommendedSlides": "8-14"
+}

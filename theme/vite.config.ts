@@ -225,8 +225,21 @@ function i484FontStudioPlugin(): Plugin {
             const safeSans = sanitizeCssValue(payload.sans, 'sans-serif')
             const safeMono = sanitizeCssValue(payload.mono, 'monospace')
 
+            const isSafeAccent = (v: unknown) =>
+              typeof v === 'string' && (/^#[0-9a-f]{6}$/i.test(v.trim()) || /^var\(--slide-pigment-[a-z]+,\s*#[0-9a-f]{6}\)$/i.test(v.trim()))
+            const isSafeHex = (v: unknown) =>
+              typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v.trim())
+
+            const accentLines = isSafeAccent(payload.accent)
+              ? [
+                  `  --slide-accent: ${String(payload.accent).trim()};`,
+                  `  --slide-accent-soft: color-mix(in srgb, ${isSafeHex(payload.accentHex) ? String(payload.accentHex).trim() : 'var(--slide-accent)'} 8%, var(--slide-surface));`,
+                  ...(isSafeHex(payload.accentContrast) ? [`  --slide-accent-contrast: ${String(payload.accentContrast).trim()};`] : []),
+                ]
+              : []
+
             const studioBlock = [
-              ':root {',
+              ':root, html.dark {',
               `  --slide-font-display: ${safeDisplay};`,
               `  --slide-font-sans: ${safeSans};`,
               `  --slide-font-mono: ${safeMono};`,
@@ -238,6 +251,7 @@ function i484FontStudioPlugin(): Plugin {
               `  --slide-text-base: ${Math.round(22 * bodyScale)}px;`,
               `  --slide-text-sm: ${Math.round(17 * bodyScale)}px;`,
               `  --slide-text-xs: ${Math.round(14 * monoScale)}px;`,
+              ...accentLines,
               '}',
               '.slidev-layout {',
               '  font-weight: var(--slide-weight-sans);',
